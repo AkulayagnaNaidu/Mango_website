@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Cart — Village Mangoes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="product.css" />
+  <link rel="stylesheet" href="cart.css" />
+  <link rel="stylesheet" href="ux.css" />
+  <link rel="icon" href="assets/village-mangoes-logo.png" type="image/png" />
+</head>
+<body class="cart-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="top-banner">
+    Fresh From Our Village To Your Home | Free Delivery on Orders Above ₹1999
+  </div>
+
+  <header class="header header--product">
+    <div class="container header__inner">
+      <a href="/" class="logo">
+        <img src="assets/village-mangoes-logo.png" alt="Village Mangoes" class="logo__img" width="52" height="52" />
+        <span class="logo__wordmark">
+          <span class="logo__name"><span class="logo__v">V</span>illage</span>
+          <span class="logo__mangoes">Mangoes</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/#products">Products</a>
+        <a href="/corporate-gifting">Corporate Gifting</a>
+        <a href="/#locations">Delivery</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header__actions">
+        <div id="auth-slot"></div>
+        <a href="/cart" class="btn btn--yellow btn--sm btn--cart-header" aria-label="Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Cart (<span class="cart-badge">0</span>)
+        </a>
+        <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="cart-hero page-hero">
+    <div class="container">
+      <h1>Shopping Cart</h1>
+      <p id="cart-item-count">0 items in your cart</p>
+    </div>
+  </section>
+
+  <main class="cart-main" id="main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a><span>/</span>
+        <span>Shopping Cart</span>
+      </nav>
+      <nav class="booking-steps" data-booking-step="cart" aria-label="Order progress"></nav>
+    </div>
+    <div class="container cart-layout">
+      <div class="cart-left">
+        <div id="cart-items-list" class="cart-items"></div>
+        <div id="cart-empty" class="cart-empty" hidden>
+          <p>Your cart is empty — add farm-fresh mangoes to get started!</p>
+          <a href="/#products" class="btn btn--yellow">Browse Mangoes</a>
+        </div>
+
+        <div class="cart-coupon" id="cart-coupon-wrap">
+          <input type="text" id="coupon-input" placeholder="Enter coupon code" />
+          <button type="button" class="btn btn--dark" id="coupon-apply">Apply</button>
+          <p class="cart-coupon__hint" id="coupon-hint">Try: FRESH150 for ₹150 off</p>
+        </div>
+      </div>
+
+      <aside class="cart-summary">
+        <h2>Order Summary</h2>
+        <p class="cart-summary__delivery" id="cart-delivery-estimate" hidden>
+          🚚 Estimated delivery in 2–4 business days
+        </p>
+        <div class="cart-summary__row">
+          <span>Subtotal</span>
+          <span id="sum-subtotal">₹0</span>
+        </div>
+        <div class="cart-summary__row cart-summary__row--discount">
+          <span>Discount</span>
+          <span id="sum-discount">-₹0</span>
+        </div>
+        <div class="cart-summary__row">
+          <span>Shipping</span>
+          <span id="sum-shipping">FREE</span>
+        </div>
+        <div class="cart-summary__total">
+          <div>
+            <strong>Total</strong>
+            <small>Including all taxes</small>
+          </div>
+          <strong id="sum-total">₹0</strong>
+        </div>
+        <button type="button" class="btn btn--yellow btn--checkout" id="btn-checkout">
+          Proceed to Checkout
+          <span aria-hidden="true">→</span>
+        </button>
+        <a href="/#products" class="btn btn--outline btn--continue">Continue Shopping</a>
+        <ul class="cart-trust">
+          <li>✓ Secure checkout</li>
+          <li>✓ Farm fresh guarantee</li>
+          <li>✓ Easy returns</li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+
+  <footer id="contact" class="footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <a href="/" class="logo logo--light logo--compact">
+          <img src="assets/village-mangoes-logo.png" alt="Village Mangoes" class="logo__img" width="44" height="44" />
+          <span class="logo__wordmark">
+            <span class="logo__name"><span class="logo__v">V</span>illage</span>
+            <span class="logo__mangoes">Mangoes</span>
+          </span>
+        </a>
+        <p>Farm-fresh premium mangoes delivered across India.</p>
+        <div class="social">
+          <a href="#" aria-label="Facebook">f</a>
+          <a href="#" aria-label="Instagram">IG</a>
+          <a href="#" aria-label="Twitter">𝕏</a>
+        </div>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="/#features">Why Village Mangoes</a></li>
+          <li><a href="/#products">Shop Mangoes</a></li>
+          <li><a href="/#locations">Delivery Locations</a></li>
+          <li><a href="/corporate-gifting">Corporate Gifting</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <ul>
+          <li><a href="/login">Login</a></li>
+          <li><a href="/signup">Sign Up</a></li>
+          <li><a href="/cart">Your Cart</a></li>
+          <li><a href="/#contact">Contact Us</a></li>
+        </ul>
+      </div>
+      <div class="footer__contact">
+        <h4>Contact</h4>
+        <ul>
+          <li>+91 98765 43210</li>
+          <li>hello@villagemangoes.in</li>
+          <li>Visakhapatnam, Andhra Pradesh, India</li>
+          <li>Also: Hyderabad · Vijayawada · Guntur · US · UK</li>
+        </ul>
+        <a href="#" class="btn btn--whatsapp btn--sm" data-whatsapp>Chat on WhatsApp</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <div class="container">
+        <p>&copy; 2026 Village Mangoes. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">↑</button>
+
+  <script src="config.js"></script>
+  <script src="routes.js"></script>
+  <script src="api.js"></script>
+  <script src="image-utils.js"></script>
+  <script src="products-data.js"></script>
+  <script src="catalog-loader.js"></script>
+  <script src="cart-utils.js"></script>
+  <script src="auth-utils.js"></script>
+  <script src="ui.js"></script>
+  <script src="cart.js"></script>
+</body>
+</html>

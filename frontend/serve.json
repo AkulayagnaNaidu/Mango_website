@@ -1,0 +1,19 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/product", "destination": "/product.html" },
+    { "source": "/cart", "destination": "/cart.html" },
+    { "source": "/checkout", "destination": "/checkout.html" },
+    { "source": "/login", "destination": "/login.html" },
+    { "source": "/signup", "destination": "/signup.html" },
+    { "source": "/corporate-gifting", "destination": "/corporate-gifting.html" },
+    { "source": "/my-orders", "destination": "/my-orders.html" },
+    { "source": "/order-success", "destination": "/order-success.html" },
+    { "source": "/order-status", "destination": "/order-status.html" },
+    { "source": "/mango/admin", "destination": "/admin/index.html" }
+  ],
+  "redirects": [
+    { "source": "/admin", "destination": "/mango/admin/", "type": 301 },
+    { "source": "/admin/**", "destination": "/mango/admin/", "type": 301 }
+  ]
+}

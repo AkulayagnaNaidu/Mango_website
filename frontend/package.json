@@ -1,0 +1,18 @@
+{
+  "name": "village-mangoes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Village Mangoes — premium mangoes fresh from our village to your home",
+  "scripts": {
+    "start": "node dev-server.cjs",
+    "start:static": "serve . -l 3000",
+    "dev": "node dev-server.cjs"
+  },
+  "devDependencies": {
+    "serve": "^14.2.4"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "serve-handler": "^6.1.7"
+  }
+}

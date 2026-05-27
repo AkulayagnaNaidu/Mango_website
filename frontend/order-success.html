@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Confirmed — Village Mangoes</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="ux.css" />
+  <link rel="stylesheet" href="order-success.css" />
+  <link rel="icon" href="assets/village-mangoes-logo.png" type="image/png" />
+</head>
+<body class="success-page-body">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="top-banner">Fresh From Our Village To Your Home</div>
+
+  <header class="header header--product">
+    <div class="container header__inner">
+      <a href="/" class="logo">
+        <img src="assets/village-mangoes-logo.png" alt="Village Mangoes" class="logo__img" width="52" height="52" />
+        <span class="logo__wordmark">
+          <span class="logo__name"><span class="logo__v">V</span>illage</span>
+          <span class="logo__mangoes">Mangoes</span>
+        </span>
+      </a>
+      <nav class="nav">
+        <a href="/">Home</a>
+        <a href="/my-orders">My Orders</a>
+      </nav>
+      <div class="header__actions">
+        <div id="auth-slot"></div>
+        <a href="/cart" class="btn btn--yellow btn--sm">Cart (<span class="cart-badge">0</span>)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="success-page success-page--simple" id="main">
+    <div class="container container--wide">
+      <div id="success-empty" class="success-empty" hidden>
+        <h1>No order found</h1>
+        <p>Place an order from the shop, or view your bookings in My Orders.</p>
+        <div class="success-actions">
+          <a href="/#products" class="btn btn--yellow">Shop Mangoes</a>
+          <a href="/my-orders" class="btn btn--outline">My Orders</a>
+        </div>
+      </div>
+
+      <div id="success-content" class="success-card success-card--simple" hidden>
+        <div class="success-card__icon" aria-hidden="true">✓</div>
+        <h1 id="success-title">Order placed!</h1>
+        <p class="success-hero__sub" id="success-msg">Thank you for your order.</p>
+        <p class="success-hero__id">
+          <span>Your order number</span>
+          <strong id="success-order-id">—</strong>
+        </p>
+        <p id="success-payment-status" class="success-badge" hidden></p>
+        <p class="success-card__note" id="success-note">View status anytime in My Orders.</p>
+        <div class="success-actions">
+          <a href="/my-orders" class="btn btn--yellow" id="success-my-orders-link">My Orders</a>
+          <a href="/#products" class="btn btn--outline">Continue Shopping</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__bottom"><div class="container"><p>&copy; 2026 Village Mangoes</p></div></div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="routes.js"></script>
+  <script src="api.js"></script>
+  <script src="cart-utils.js"></script>
+  <script src="auth-utils.js"></script>
+  <script src="ui.js"></script>
+  <script src="order-success.js"></script>
+</body>
+</html>

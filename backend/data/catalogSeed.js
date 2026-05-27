@@ -1,0 +1,203 @@
+const ASSETS = 'assets';
+
+/** Standard PDP tiers: 2 / 5 / 10 / 15 kg + society bulk */
+function retailWeights(prices2, prices5, prices10, prices15) {
+  return [
+    { label: '2 kg', price: prices2 },
+    { label: '5 kg', price: prices5 },
+    { label: '10 kg', price: prices10 },
+    { label: '15 kg', price: prices15 },
+    { label: 'Society Bulk Order', price: 0, bulk: true },
+  ];
+}
+
+const SEED_PRODUCTS = [
+  {
+    id: 'alphonso',
+    name: 'Alphonso Mango',
+    tag: 'Premium Quality',
+    rating: 4.9,
+    reviews: 2847,
+    description:
+      'The king of mangoes! Known for its rich, creamy texture and distinct sweet taste. Handpicked at peak ripeness from certified farms in Maharashtra.',
+    image: `${ASSETS}/alphonso-mango.webp`,
+    gallery: [
+      `${ASSETS}/alphonso-mango.webp`,
+      `${ASSETS}/mango-sliced.jpg`,
+      `${ASSETS}/mango-crate.jpg`,
+      `${ASSETS}/mango-bunch.jpg`,
+    ],
+    original_price: 799,
+    discount: 25,
+    weights: retailWeights(299, 599, 1099, 2499),
+    default_weight: 1,
+    pieces_note: '(Approx. 8–10 pieces per kg)',
+    origin: 'Ratnagiri, Maharashtra',
+    season: 'April – June',
+    shelf_life: '5–7 days when ripe',
+    storage: 'Room temperature until ripe',
+    certification: 'Farm Fresh Certified',
+    sort_order: 0,
+  },
+  {
+    id: 'kesar',
+    name: 'Kesar Mango',
+    tag: 'Organic',
+    rating: 4.8,
+    reviews: 1523,
+    description:
+      'Golden saffron-hued mangoes from Gujarat. Sweet, aromatic, and perfect for desserts, shakes, and direct eating.',
+    image: `${ASSETS}/kesar-mango.jpg`,
+    gallery: [
+      `${ASSETS}/kesar-mango.jpg`,
+      `${ASSETS}/mango-sliced.jpg`,
+      `${ASSETS}/hero-mango.jpg`,
+      `${ASSETS}/mango-bunch.jpg`,
+    ],
+    original_price: 749,
+    discount: 25,
+    weights: retailWeights(279, 549, 999, 2299),
+    default_weight: 1,
+    pieces_note: '(Approx. 8–10 pieces per kg)',
+    origin: 'Gir, Gujarat',
+    season: 'May – July',
+    shelf_life: '5–7 days when ripe',
+    storage: 'Room temperature until ripe',
+    certification: 'Organic Certified',
+    sort_order: 1,
+  },
+  {
+    id: 'dasheri',
+    name: 'Dasheri Mango',
+    tag: 'Fresh',
+    rating: 4.7,
+    reviews: 987,
+    description:
+      'A North Indian favourite with fibreless flesh and a delicate, honey-like sweetness. Grown in the orchards of Malihabad.',
+    image: `${ASSETS}/dasheri-mango.jpg`,
+    gallery: [
+      `${ASSETS}/dasheri-mango.jpg`,
+      `${ASSETS}/mango-crate.jpg`,
+      `${ASSETS}/mango-sliced.jpg`,
+      `${ASSETS}/hero-mango.jpg`,
+    ],
+    original_price: 699,
+    discount: 25,
+    weights: retailWeights(249, 499, 899, 2099),
+    default_weight: 1,
+    pieces_note: '(Approx. 8–10 pieces per kg)',
+    origin: 'Malihabad, Uttar Pradesh',
+    season: 'June – August',
+    shelf_life: '5–7 days when ripe',
+    storage: 'Room temperature until ripe',
+    certification: 'Farm Fresh Certified',
+    sort_order: 2,
+  },
+  {
+    id: 'langra',
+    name: 'Langra Mango',
+    tag: 'Organic',
+    rating: 4.8,
+    reviews: 756,
+    description:
+      'Green-skinned when ripe with exceptionally sweet, juicy pulp. A beloved variety from the mango belt of India.',
+    image: `${ASSETS}/langra-mango.jpg`,
+    gallery: [
+      `${ASSETS}/langra-mango.jpg`,
+      `${ASSETS}/mango-bunch.jpg`,
+      `${ASSETS}/mango-sliced.jpg`,
+      `${ASSETS}/mango-crate.jpg`,
+    ],
+    original_price: 599,
+    discount: 25,
+    weights: retailWeights(229, 449, 849, 1899),
+    default_weight: 1,
+    pieces_note: '(Approx. 8–10 pieces per kg)',
+    origin: 'Varanasi, Uttar Pradesh',
+    season: 'June – August',
+    shelf_life: '5–7 days when ripe',
+    storage: 'Room temperature until ripe',
+    certification: 'Organic Certified',
+    sort_order: 3,
+  },
+  {
+    id: 'totapuri',
+    name: 'Totapuri Mango',
+    tag: 'Value',
+    rating: 4.6,
+    reviews: 612,
+    description:
+      'Versatile mangoes ideal for juices, pickles, and everyday eating. Firm flesh with a pleasant tangy-sweet balance.',
+    image: `${ASSETS}/totapuri-mango.jpg`,
+    gallery: [
+      `${ASSETS}/totapuri-mango.jpg`,
+      `${ASSETS}/hero-mango.jpg`,
+      `${ASSETS}/mango-crate.jpg`,
+      `${ASSETS}/mango-bunch.jpg`,
+    ],
+    original_price: 549,
+    discount: 25,
+    weights: retailWeights(199, 399, 749, 1699),
+    default_weight: 1,
+    pieces_note: '(Approx. 8–10 pieces per kg)',
+    origin: 'Andhra Pradesh',
+    season: 'May – August',
+    shelf_life: '5–7 days when ripe',
+    storage: 'Room temperature until ripe',
+    certification: 'Farm Fresh Certified',
+    sort_order: 4,
+  },
+  {
+    id: 'gift-box',
+    name: 'Gift Box (6 pcs)',
+    tag: 'Gifting',
+    rating: 4.9,
+    reviews: 432,
+    description:
+      'A premium curated gift box with six handpicked mangoes — perfect for festivals, corporate gifting, and special occasions.',
+    image: `${ASSETS}/gift-box.jpg`,
+    gallery: [
+      `${ASSETS}/gift-box.jpg`,
+      `${ASSETS}/gifting-banner.jpg`,
+      `${ASSETS}/alphonso-mango.webp`,
+      `${ASSETS}/mango-crate.jpg`,
+    ],
+    original_price: 939,
+    discount: 25,
+    weights: retailWeights(349, 699, 1299, 2899),
+    default_weight: 1,
+    pieces_note: '(Premium gift packaging for society & corporate orders)',
+    origin: 'Mixed varieties',
+    season: 'April – July',
+    shelf_life: '5–7 days when ripe',
+    storage: 'Room temperature until ripe',
+    certification: 'Gift Ready Packaging',
+    sort_order: 5,
+  },
+];
+
+const SEED_LOCATIONS = [
+  { id: 'hyderabad', city: 'Hyderabad', state: 'Telangana', country: 'India', region: 'india', group_name: 'Andhra Pradesh & Telangana', sort_order: 0 },
+  { id: 'visakhapatnam', city: 'Visakhapatnam', state: 'Andhra Pradesh', country: 'India', region: 'india', group_name: 'Andhra Pradesh & Telangana', sort_order: 1 },
+  { id: 'tirupati', city: 'Tirupati', state: 'Andhra Pradesh', country: 'India', region: 'india', group_name: 'Andhra Pradesh & Telangana', sort_order: 2 },
+  { id: 'vijayawada', city: 'Vijayawada', state: 'Andhra Pradesh', country: 'India', region: 'india', group_name: 'Andhra Pradesh & Telangana', sort_order: 3 },
+  { id: 'guntur', city: 'Guntur', state: 'Andhra Pradesh', country: 'India', region: 'india', group_name: 'Andhra Pradesh & Telangana', sort_order: 4 },
+  { id: 'machilipatnam', city: 'Machilipatnam', state: 'Andhra Pradesh', country: 'India', region: 'india', group_name: 'Andhra Pradesh & Telangana', sort_order: 5 },
+  { id: 'us', city: 'United States', state: 'USA', country: 'United States', region: 'international', group_name: 'International', pin_label: 'ZIP Code', sort_order: 6 },
+  { id: 'uk', city: 'United Kingdom', state: 'UK', country: 'United Kingdom', region: 'international', group_name: 'International', pin_label: 'Postcode', sort_order: 7 },
+];
+
+const SEED_COUPONS = [
+  { code: 'FRESH150', type: 'fixed', value: 150 },
+  { code: 'MANGO150', type: 'fixed', value: 150 },
+  { code: 'FARM10', type: 'percent', value: 10 },
+];
+
+const SEED_SETTINGS = {
+  id: 'default',
+  free_shipping_min: 1999,
+  shipping_fee: 99,
+  top_banner: 'Fresh From Our Village To Your Home | Free Delivery on Orders Above ₹1999',
+};
+
+module.exports = { SEED_PRODUCTS, SEED_LOCATIONS, SEED_COUPONS, SEED_SETTINGS };

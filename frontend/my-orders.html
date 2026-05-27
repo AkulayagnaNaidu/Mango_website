@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders — Village Mangoes</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="ux.css" />
+  <link rel="stylesheet" href="order-success.css" />
+  <link rel="stylesheet" href="my-orders.css" />
+  <link rel="icon" href="assets/village-mangoes-logo.png" type="image/png" />
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="top-banner">Fresh From Our Village To Your Home</div>
+
+  <header class="header header--product">
+    <div class="container header__inner">
+      <a href="/" class="logo">
+        <img src="assets/village-mangoes-logo.png" alt="" class="logo__img" width="52" height="52" />
+        <span class="logo__wordmark">
+          <span class="logo__name"><span class="logo__v">V</span>illage</span>
+          <span class="logo__mangoes">Mangoes</span>
+        </span>
+      </a>
+      <nav class="nav">
+        <a href="/">Home</a>
+        <a href="/#products">Products</a>
+        <a href="/my-orders" aria-current="page">My Orders</a>
+        <a href="/order-status">Track Order</a>
+      </nav>
+      <div class="header__actions">
+        <div id="auth-slot"></div>
+        <a href="/cart" class="btn btn--yellow btn--sm">Cart (<span class="cart-badge">0</span>)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="my-orders-page" id="main">
+    <div class="container">
+      <nav class="breadcrumbs"><a href="/">Home</a><span>/</span><span>My Orders</span></nav>
+      <header class="page-hero my-orders-hero">
+        <div class="my-orders-hero__row">
+          <div>
+            <h1>My Orders</h1>
+            <p>Your bookings — status updates when admin changes your order.</p>
+          </div>
+          <button type="button" class="btn btn--outline btn--sm" id="btn-refresh-orders">Refresh</button>
+        </div>
+      </header>
+
+      <p id="my-orders-loading" class="my-orders-loading">Loading your orders…</p>
+      <p id="my-orders-empty" class="my-orders-empty" hidden>You haven't placed any orders yet. <a href="/#products">Shop mangoes</a></p>
+      <div id="my-orders-list" class="my-orders-list"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__bottom"><div class="container"><p>&copy; 2026 Village Mangoes</p></div></div>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="config.js"></script>
+  <script src="routes.js"></script>
+  <script src="api.js"></script>
+  <script src="cart-utils.js"></script>
+  <script src="auth-utils.js"></script>
+  <script src="ui.js"></script>
+  <script src="my-orders.js"></script>
+</body>
+</html>

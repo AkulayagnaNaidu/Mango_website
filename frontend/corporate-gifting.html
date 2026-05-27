@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corporate Gifting — Village Mangoes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="corporate-gifting.css" />
+  <link rel="stylesheet" href="ux.css" />
+  <link rel="icon" href="assets/village-mangoes-logo.png" type="image/png" />
+</head>
+<body class="corp-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="top-banner">Fresh From Our Village To Your Home | Free Delivery on Orders Above ₹1999</div>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/" class="logo">
+        <img src="assets/village-mangoes-logo.png" alt="Village Mangoes" class="logo__img" width="52" height="52" />
+        <span class="logo__wordmark">
+          <span class="logo__name"><span class="logo__v">V</span>illage</span>
+          <span class="logo__mangoes">Mangoes</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/#products">Products</a>
+        <a href="/corporate-gifting" class="is-active">Corporate Gifting</a>
+        <a href="/#locations">Delivery</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header__actions">
+        <a href="/cart" class="btn btn--yellow btn--sm btn--cart-header" aria-label="Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Cart (<span class="cart-badge">0</span>)
+        </a>
+        <div id="auth-slot"></div>
+        <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="corp-hero">
+      <div class="container corp-hero__grid">
+        <div class="corp-hero__content reveal">
+          <span class="pill pill--light">Corporate Gifting Solutions</span>
+          <h1 class="corp-hero__title">Gift Premium Mangoes, Create Lasting Impressions</h1>
+          <p class="corp-hero__desc">
+            Delight your clients, employees, and partners with thoughtfully curated mango gift boxes. Perfect for festivals, celebrations, and corporate milestones.
+          </p>
+          <div class="corp-hero__ctas">
+            <a href="#packages" class="btn btn--yellow">View Gift Packages</a>
+            <a href="/product?id=gift-box" class="btn btn--ghost">Explore Gift Box</a>
+          </div>
+          <div class="corp-hero__stats">
+            <div><strong>500+</strong><span>Corporate Clients</span></div>
+            <div><strong>10K+</strong><span>Gifts Delivered</span></div>
+            <div><strong>100%</strong><span>Satisfaction Rate</span></div>
+          </div>
+        </div>
+        <div class="corp-hero__visual reveal">
+          <div class="corp-hero__frame">
+            <img src="assets/gift-box.jpg" alt="Premium mango gift box with ribbon" width="480" height="480" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="corp-occasions">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Perfect for Every Occasion</h2>
+          <p>From festive celebrations to client appreciation — our gift boxes make every moment memorable.</p>
+        </div>
+        <div class="corp-occasions__grid">
+          <article class="corp-occasion-card reveal">
+            <div class="corp-occasion-card__img">
+              <img src="assets/gifting-banner.jpg" alt="Festival mango gifting" loading="lazy" />
+            </div>
+            <h3>Festival Gifting</h3>
+            <p>Celebrate Diwali, Holi, and seasonal festivals with premium mango hampers your team and clients will love.</p>
+          </article>
+          <article class="corp-occasion-card reveal">
+            <div class="corp-occasion-card__img">
+              <img src="assets/farmers.jpg" alt="Employee appreciation gifting" loading="lazy" />
+            </div>
+            <h3>Employee Appreciation</h3>
+            <p>Reward your team with farm-fresh sweetness. Ideal for milestones, annual days, and wellness initiatives.</p>
+          </article>
+          <article class="corp-occasion-card reveal">
+            <div class="corp-occasion-card__img">
+              <img src="assets/mango-crate.jpg" alt="Client gifting" loading="lazy" />
+            </div>
+            <h3>Client Gifting</h3>
+            <p>Strengthen business relationships with elegant, branded gift boxes that reflect your company's values.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="packages" class="corp-packages">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Curated Gift Packages</h2>
+          <p>Choose from our thoughtfully designed packages or create a custom one.</p>
+        </div>
+        <div class="corp-packages__grid" id="corp-packages-grid"></div>
+        <div class="corp-packages__custom reveal">
+          <p>Need a custom package? <strong>Minimum order: 50 gift boxes</strong></p>
+          <a href="#quote" class="btn btn--green">Request Custom Quote</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="corp-benefits">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Why Corporate Clients Love Us</h2>
+        </div>
+        <div class="corp-benefits__grid">
+          <article class="corp-benefit reveal">
+            <div class="corp-benefit__icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10v10H7z"/></svg>
+            </div>
+            <h3>Custom Branding</h3>
+            <p>Add your company logo &amp; message</p>
+          </article>
+          <article class="corp-benefit reveal">
+            <div class="corp-benefit__icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <h3>Quality Assured</h3>
+            <p>Premium mangoes, every time</p>
+          </article>
+          <article class="corp-benefit reveal">
+            <div class="corp-benefit__icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+            <h3>Beautiful Packaging</h3>
+            <p>Elegant &amp; gift-ready presentation</p>
+          </article>
+          <article class="corp-benefit reveal">
+            <div class="corp-benefit__icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3>Dedicated Support</h3>
+            <p>Account manager for large orders</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="quote" class="corp-quote">
+      <div class="container">
+        <div class="section-head reveal">
+          <h2>Get a Custom Quote</h2>
+          <p>Fill out the form below and our team will get back to you within 24 hours.</p>
+        </div>
+        <form class="corp-quote__form reveal" id="corp-quote-form" novalidate>
+          <div class="corp-quote__row">
+            <label class="field">
+              <span>Company Name</span>
+              <input type="text" name="company" required autocomplete="organization" />
+            </label>
+            <label class="field">
+              <span>Contact Person</span>
+              <input type="text" name="contact" required autocomplete="name" />
+            </label>
+          </div>
+          <div class="corp-quote__row">
+            <label class="field">
+              <span>Email Address</span>
+              <input type="email" name="email" required autocomplete="email" />
+            </label>
+            <label class="field">
+              <span>Phone Number</span>
+              <input type="tel" name="phone" required autocomplete="tel" inputmode="tel" />
+            </label>
+          </div>
+          <div class="corp-quote__row">
+            <label class="field">
+              <span>Number of Gift Boxes</span>
+              <input type="number" name="quantity" min="1" placeholder="e.g. 50" required />
+            </label>
+            <label class="field">
+              <span>Occasion</span>
+              <select name="occasion" required>
+                <option value="" disabled selected>Select occasion</option>
+                <option>Festival / Diwali</option>
+                <option>Employee Appreciation</option>
+                <option>Client Gifting</option>
+                <option>Annual Day / Milestone</option>
+                <option>Housing Society Event</option>
+                <option>Other</option>
+              </select>
+            </label>
+          </div>
+          <label class="field">
+            <span>Preferred Package</span>
+            <select name="package" id="corp-package-select">
+              <option value="">Not sure yet</option>
+              <option value="essential">Essential Box — ₹1,499</option>
+              <option value="premium">Premium Box — ₹2,499</option>
+              <option value="deluxe">Deluxe Hamper — ₹3,999</option>
+              <option value="custom">Custom package (50+ boxes)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Special Requirements</span>
+            <textarea name="requirements" rows="4" placeholder="Branding, delivery dates, variety preferences…"></textarea>
+          </label>
+          <button type="submit" class="btn btn--yellow btn--wide" id="corp-quote-submit">Request Quote</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="corp-cta">
+      <div class="container corp-cta__inner reveal">
+        <h2>Ready to Make Your Gifting Memorable?</h2>
+        <p>Join 500+ companies who trust Village Mangoes for premium corporate gifting.</p>
+        <div class="corp-cta__buttons">
+          <a href="#packages" class="btn btn--yellow">View Packages</a>
+          <a href="tel:+919876543210" class="btn btn--ghost">+91 98765 43210</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <a href="/" class="logo logo--light logo--compact">
+          <img src="assets/village-mangoes-logo.png" alt="Village Mangoes" class="logo__img" width="44" height="44" />
+          <span class="logo__wordmark">
+            <span class="logo__name"><span class="logo__v">V</span>illage</span>
+            <span class="logo__mangoes">Mangoes</span>
+          </span>
+        </a>
+        <p>Farm-fresh premium mangoes delivered across India.</p>
+        <div class="social">
+          <a href="#" aria-label="Facebook">f</a>
+          <a href="#" aria-label="Instagram">IG</a>
+          <a href="#" aria-label="Twitter">𝕏</a>
+        </div>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="/#products">Shop Mangoes</a></li>
+          <li><a href="/corporate-gifting">Corporate Gifting</a></li>
+          <li><a href="/#locations">Delivery Locations</a></li>
+          <li><a href="/product?id=gift-box">Gift Box</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <ul>
+          <li><a href="/login">Login</a></li>
+          <li><a href="/signup">Sign Up</a></li>
+          <li><a href="/cart">Your Cart</a></li>
+        </ul>
+      </div>
+      <div class="footer__contact">
+        <h4>Contact</h4>
+        <ul>
+          <li>+91 98765 43210</li>
+          <li>hello@villagemangoes.in</li>
+          <li>Visakhapatnam, Andhra Pradesh, India</li>
+        </ul>
+        <a href="#" class="btn btn--whatsapp btn--sm" data-whatsapp data-whatsapp-msg="Hi Village Mangoes! I'm interested in corporate mango gifting.">WhatsApp Support</a>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <div class="container">
+        <p>&copy; 2026 Village Mangoes. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">↑</button>
+
+  <script src="config.js"></script>
+  <script src="routes.js"></script>
+  <script src="api.js"></script>
+  <script src="cart-utils.js"></script>
+  <script src="auth-utils.js"></script>
+  <script src="ui.js"></script>
+  <script src="corporate-gifting.js"></script>
+</body>
+</html>

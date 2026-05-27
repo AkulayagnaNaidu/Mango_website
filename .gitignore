@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Secrets & local env
+.env
+.env.local
+*.pem
+
+# Local dev data
+backend/data/dev-users.json
+
+# OS & editor
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Uploads (optional — remove this line if you want images in git)
+backend/uploads/
+
+# Cursor / local assets
+.cursor/

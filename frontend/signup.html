@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up — Village Mangoes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="ux.css" />
+  <link rel="stylesheet" href="auth.css" />
+  <link rel="icon" href="assets/village-mangoes-logo.png" type="image/png" />
+</head>
+<body class="auth-page">
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="top-banner">Fresh From Our Village To Your Home | Free Delivery on Orders Above ₹1999</div>
+
+  <header class="header header--auth">
+    <div class="container header__inner">
+      <a href="/" class="logo">
+        <img src="assets/village-mangoes-logo.png" alt="Village Mangoes" class="logo__img" width="52" height="52" />
+        <span class="logo__wordmark">
+          <span class="logo__name"><span class="logo__v">V</span>illage</span>
+          <span class="logo__mangoes">Mangoes</span>
+        </span>
+      </a>
+      <div class="header__actions">
+        <a href="/cart" class="btn btn--yellow btn--sm btn--cart-header">
+          Cart (<span class="cart-badge">0</span>)
+        </a>
+        <div id="auth-slot"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-main" id="main">
+    <div class="auth-card auth-card--signup">
+      <div class="auth-card__head">
+        <div class="auth-card__logo">
+          <a href="/" class="logo">
+            <img src="assets/village-mangoes-logo.png" alt="Village Mangoes" class="logo__img" width="48" height="48" />
+            <span class="logo__wordmark">
+              <span class="logo__name"><span class="logo__v">V</span>illage</span>
+              <span class="logo__mangoes">Mangoes</span>
+            </span>
+          </a>
+        </div>
+        <div class="auth-card__titles">
+          <h1>Create Account</h1>
+          <p class="auth-card__sub">Join Village Mangoes for farm-fresh mangoes delivered to your door</p>
+        </div>
+      </div>
+
+      <div class="auth-error" id="auth-error" role="alert"></div>
+
+      <form class="auth-form auth-form--signup" id="signup-form" novalidate>
+        <label class="field">
+          <span>Full Name</span>
+          <input type="text" name="name" placeholder="John Doe" required autocomplete="name" />
+        </label>
+        <label class="field">
+          <span>Email Address</span>
+          <input type="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+        </label>
+        <label class="field">
+          <span>Phone Number</span>
+          <input type="tel" name="phone" placeholder="+91 98765 43210" required autocomplete="tel" />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" name="password" placeholder="Min. 6 characters" required minlength="6" autocomplete="new-password" />
+        </label>
+        <label class="field field--full">
+          <span>Confirm Password</span>
+          <input type="password" name="confirmPassword" placeholder="Re-enter password" required minlength="6" autocomplete="new-password" />
+        </label>
+        <button type="submit" class="btn btn--yellow" id="btn-signup">Create Account</button>
+      </form>
+
+      <p class="auth-footer">
+        Already have an account? <a href="/login" id="login-link">Login</a>
+      </p>
+
+      <div class="auth-benefits">
+        <p>Member benefits</p>
+        <ul>
+          <li>Faster checkout</li>
+          <li>Order history &amp; tracking</li>
+          <li>Exclusive mango deals</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="routes.js"></script>
+  <script src="api.js"></script>
+  <script src="cart-utils.js"></script>
+  <script src="auth-utils.js"></script>
+  <script src="ui.js"></script>
+  <script src="signup.js"></script>
+</body>
+</html>

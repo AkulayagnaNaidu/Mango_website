@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Track Order — Village Mangoes</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="ux.css" />
+  <link rel="stylesheet" href="order-success.css" />
+  <link rel="stylesheet" href="order-status.css" />
+  <link rel="icon" href="assets/village-mangoes-logo.png" type="image/png" />
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="top-banner">Fresh From Our Village To Your Home</div>
+
+  <header class="header header--product">
+    <div class="container header__inner">
+      <a href="/" class="logo">
+        <img src="assets/village-mangoes-logo.png" alt="Village Mangoes" class="logo__img" width="52" height="52" />
+        <span class="logo__wordmark">
+          <span class="logo__name"><span class="logo__v">V</span>illage</span>
+          <span class="logo__mangoes">Mangoes</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/#products">Products</a>
+        <a href="/order-status" aria-current="page">Track Order</a>
+      </nav>
+      <div class="header__actions">
+        <div id="auth-slot"></div>
+        <a href="/cart" class="btn btn--yellow btn--sm">Cart (<span class="cart-badge">0</span>)</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="track-page" id="main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a><span>/</span>
+        <span>Track Order</span>
+      </nav>
+
+      <div class="track-card">
+        <h1>Track your order</h1>
+        <p>Enter the order ID from your confirmation page (e.g. VM-…).</p>
+        <form class="track-form" id="track-form">
+          <label class="field">
+            <span>Order ID</span>
+            <div class="field__input-wrap">
+              <input type="text" id="track-order-id" name="orderId" placeholder="VM-250519-A3F2C1" required autocomplete="off" />
+            </div>
+          </label>
+          <button type="submit" class="btn btn--yellow btn--block" id="track-btn">Check status</button>
+          <p id="track-error" class="track-error" hidden></p>
+        </form>
+      </div>
+
+      <p id="track-loading" class="track-loading" hidden>Looking up your order…</p>
+
+      <div id="track-result" class="track-result" hidden>
+        <header class="success-hero" style="margin-bottom:1.5rem">
+          <h1>Order status</h1>
+          <p class="success-hero__id">
+            <span>Order ID</span>
+            <strong id="track-order-display">—</strong>
+          </p>
+          <p id="track-status-pill" class="track-status-pill">—</p>
+        </header>
+
+        <div class="success-timeline-wrap">
+          <h3>Delivery progress</h3>
+          <ul class="order-timeline order-timeline--success" id="track-timeline"></ul>
+        </div>
+
+        <div class="success-grid" style="margin-top:1.25rem">
+          <section class="success-panel">
+            <h2><span class="panel-icon">📍</span> Delivery</h2>
+            <dl class="success-dl" id="track-shipping"></dl>
+          </section>
+          <section class="success-panel">
+            <h2><span class="panel-icon">🥭</span> Items</h2>
+            <ul class="success-items" id="track-items"></ul>
+            <div class="success-total-bar">
+              <span>Total</span>
+              <span id="track-total">—</span>
+            </div>
+          </section>
+        </div>
+
+        <div class="success-actions" style="margin-top:1.5rem">
+          <a href="/#products" class="btn btn--yellow">Order again</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer__bottom">
+      <div class="container"><p>&copy; 2026 Village Mangoes</p></div>
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="routes.js"></script>
+  <script src="api.js"></script>
+  <script src="cart-utils.js"></script>
+  <script src="auth-utils.js"></script>
+  <script src="ui.js"></script>
+  <script src="order-status.js"></script>
+</body>
+</html>
