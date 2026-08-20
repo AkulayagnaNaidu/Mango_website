@@ -1,13 +1,13 @@
 # Push to separate GitHub repositories
 
-Monorepo layout: `frontend/` (includes `frontend/admin/`), `backend/`.
+Monorepo layout: `frontend/`, `admin/`, `backend/`.
 
 ## 1. Create three empty repositories on GitHub
 
 | Source path | Example repo name |
 |-------------|-------------------|
-| `frontend/` (full store + mango admin) | `village-mangoes-frontend` |
-| `frontend/admin/` only | `village-mangoes-admin` |
+| `frontend/` | `village-mangoes-frontend` |
+| `admin/` | `village-mangoes-admin` |
 | `backend/` | `village-mangoes-api` |
 
 ## 2. Push (automated)
@@ -20,12 +20,11 @@ chmod +x scripts/push-to-separate-repo.sh
 ./scripts/push-to-separate-repo.sh backend  https://github.com/YOUR_USER/village-mangoes-api.git
 ```
 
-The `admin` argument copies from `frontend/admin/`.
-
 ## Config after split
 
-- `frontend/config.js` — API URL  
-- `frontend/admin/config.js` — only if admin host ≠ API host  
-- `backend/.env` — CORS, `API_PUBLIC_URL`
+- `frontend/config.js` — API URL
+- `admin/config.js` — API URL + store URL if hosts differ
+- `backend/.env` — CORS (`CORS_ORIGINS`), `API_PUBLIC_URL`
 
-Admin URL in production: **`https://yourdomain.com/mango/admin/`**
+Local admin URL: **http://localhost:3001/**  
+Production example: **https://admin.yourdomain.com/**

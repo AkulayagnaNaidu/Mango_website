@@ -7,13 +7,17 @@ const {
   resolveUserIdForOrder,
   linkOrphanOrdersToUser,
   fetchOrdersByUserId,
+  fetchOrdersByContact,
   findUserRecord,
 } = require('../services/orderUserService');
 
 function getRazorpay() {
-  const keyId = process.env.RAZORPAY_KEY_ID;
-  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  const keyId = String(process.env.RAZORPAY_KEY_ID || '').trim();
+  const keySecret = String(process.env.RAZORPAY_KEY_SECRET || '').trim();
   if (!keyId || !keySecret) return null;
+  if (/x{4,}|your_razorpay|changeme|placeholder/i.test(`${keyId}${keySecret}`)) {
+    return null;
+  }
   return new Razorpay({ key_id: keyId, key_secret: keySecret });
 }
 
@@ -64,14 +68,6 @@ exports.createOrder = async (req, res) => {
     }
 
     const resolvedUserId = await resolveUserIdForOrder(userId, shipping);
-
-    if (userId && !resolvedUserId) {
-      return res.status(401).json({
-        success: false,
-        message: 'Please log in again — your session could not be matched to an account.',
-      });
-    }
-
     const { total } = await calculateCartTotals(cart, coupon);
     if (total <= 0) {
       return res.status(400).json({
@@ -134,10 +130,25 @@ exports.createOrder = async (req, res) => {
 
     const razorpay = getRazorpay();
     if (!razorpay) {
-      return res.status(503).json({
-        success: false,
-        message:
-          'Razorpay is not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in backend .env',
+      const order = await createOrderRecord({
+        userId: resolvedUserId,
+        amountPaise,
+        paymentMethod: method === 'cod' ? 'cod' : method,
+        status: 'pending',
+        items: cart,
+        shipping,
+      });
+
+      return res.json({
+        success: true,
+        pending: true,
+        order: {
+          id: order.id,
+          userId: order.user_id,
+          amount: total,
+          amountFormatted: formatInr(amountPaise),
+          status: order.status,
+        },
       });
     }
 
@@ -176,10 +187,10 @@ exports.createOrder = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Create order error:', error.message);
+    console.error('Create order error:', error);
     res.status(500).json({
       success: false,
-      message: 'Failed to create order',
+      message: error.message || 'Failed to create order',
       detail: error.message,
     });
   }
@@ -284,27 +295,36 @@ exports.listUserOrders = async (req, res) => {
     const phone = req.query.phone || (req.body && req.body.phone);
     const email = req.query.email || (req.body && req.body.email);
 
-    if (!userId) {
+    if (!userId && !phone && !email) {
       return res.status(400).json({
         success: false,
-        message: 'userId is required',
+        message: 'userId, phone, or email is required',
       });
     }
 
-    const user = await findUserRecord(userId);
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'User account not found. Please log in again.',
-      });
+    const user = userId ? await findUserRecord(userId) : null;
+    if (user) {
+      await linkOrphanOrdersToUser(user.id, phone, email);
     }
 
-    await linkOrphanOrdersToUser(user.id, phone, email);
-    const orders = await fetchOrdersByUserId(user.id);
+    const byUser = user ? await fetchOrdersByUserId(user.id) : [];
+    const byContact = await fetchOrdersByContact(
+      phone || user?.mobile_number,
+      email || user?.email,
+    );
+
+    const seen = new Set();
+    const orders = [];
+    for (const row of [...byUser, ...byContact]) {
+      if (!row?.id || seen.has(row.id)) continue;
+      seen.add(row.id);
+      orders.push(row);
+    }
+    orders.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
 
     res.json({
       success: true,
-      userId: user.id,
+      userId: user?.id || null,
       orders: orders.map(mapOrderRow),
     });
   } catch (error) {

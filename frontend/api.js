@@ -56,7 +56,7 @@ async function apiRequest(path, options = {}) {
     ...rest,
   };
   if (body != null && method !== "GET" && method !== "HEAD") {
-    fetchOpts.body = body;
+    fetchOpts.body = typeof body === "string" || body instanceof FormData ? body : JSON.stringify(body);
   }
 
   const res = await fetch(url, fetchOpts);
@@ -127,6 +127,28 @@ async function apiGetCatalogSettings() {
   return apiRequest("/catalog/settings");
 }
 
+async function apiGetHeroSlides(page) {
+  if (page === "corporate") return apiRequest("/catalog/corporate-slides");
+  if (page === "housing") return apiRequest("/catalog/housing-slides");
+  if (page === "apartments") return apiRequest("/catalog/apartments-slides");
+  return apiRequest("/catalog/hero-slides");
+}
+
+async function apiGetPageHero(id) {
+  return apiRequest(`/catalog/page-heroes/${encodeURIComponent(id)}`);
+}
+
+async function apiGetGiftPackages() {
+  return apiRequest("/catalog/gift-packages");
+}
+
+async function apiSubmitQuote(payload) {
+  return apiRequest("/catalog/quotes", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
 async function apiGetOrder(orderId) {
   return apiRequest(`/payments/order/${encodeURIComponent(orderId)}`);
 }
@@ -146,9 +168,13 @@ async function apiLinkMyOrders(userId, phone, email) {
   });
 }
 
-async function apiGetUserOrders(userId) {
-  const q = new URLSearchParams({ userId });
-  const paths = [`/auth/my-orders?${q}`, `/my-orders?${q}`];
+async function apiGetUserOrders(userId, phone, email) {
+  const q = new URLSearchParams();
+  if (userId) q.set("userId", userId);
+  if (phone) q.set("phone", phone);
+  if (email) q.set("email", email);
+  const qs = q.toString();
+  const paths = [`/auth/my-orders?${qs}`, `/my-orders?${qs}`];
 
   let lastErr;
   for (const path of paths) {

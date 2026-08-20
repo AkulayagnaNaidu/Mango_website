@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Dev server: storefront on :3000 + proxy /mango/admin, /vptmago, /uploads → backend.
- * Open admin: http://localhost:3000/mango/admin/
+ * Storefront on :3000. Proxies /vptmago and /uploads → backend.
+ * Admin is a separate app: http://localhost:3001/
  *
- * Env: MANGO_DEV_API (default http://127.0.0.1:5002), PORT (default 3000)
+ * Env: MANGO_DEV_API (default http://127.0.0.1:5002), PORT (default 3000),
+ *      MANGO_ADMIN_URL (default http://localhost:3001)
  */
 const http = require("http");
 const https = require("https");
@@ -16,6 +17,7 @@ const handler = require("serve-handler");
 const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 3000);
 const API = new URL(process.env.MANGO_DEV_API || "http://127.0.0.1:5002");
+const ADMIN_URL = process.env.MANGO_ADMIN_URL || "http://localhost:3001/";
 
 function readServeJson() {
   try {
@@ -30,13 +32,15 @@ function readServeJson() {
 const serveOpts = { public: ROOT, ...readServeJson() };
 
 function shouldProxy(pathOnly) {
+  return pathOnly.startsWith("/vptmago") || pathOnly.startsWith("/uploads");
+}
+
+function isAdminPath(pathOnly) {
   return (
     pathOnly === "/mango/admin" ||
     pathOnly.startsWith("/mango/admin/") ||
     pathOnly === "/admin" ||
-    pathOnly.startsWith("/admin/") ||
-    pathOnly.startsWith("/vptmago") ||
-    pathOnly.startsWith("/uploads")
+    pathOnly.startsWith("/admin/")
   );
 }
 
@@ -86,8 +90,7 @@ function proxyToApi(req, res) {
       `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Backend unreachable</title></head><body style="font-family:system-ui;padding:2rem;">` +
         `<h1>Cannot reach API</h1><p>${String(err.message)}</p>` +
         `<p>Start the backend (default <code>http://127.0.0.1:5002</code>):</p>` +
-        `<pre>cd backend && npm start</pre>` +
-        `<p>Then open <a href="/mango/admin/">/mango/admin/</a>.</p></body></html>`
+        `<pre>cd backend && npm start</pre></body></html>`
     );
   });
 
@@ -98,6 +101,12 @@ const server = http.createServer((req, res) => {
   const raw = req.url || "/";
   const pathOnly = raw.split("?")[0] || "/";
 
+  if (isAdminPath(pathOnly)) {
+    res.writeHead(302, { Location: ADMIN_URL });
+    res.end();
+    return;
+  }
+
   if (shouldProxy(pathOnly)) {
     return proxyToApi(req, res);
   }
@@ -107,6 +116,6 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log(`Store:  http://localhost:${PORT}/`);
-  console.log(`Admin:  http://localhost:${PORT}/mango/admin/  (proxied → ${API.origin})`);
+  console.log(`Admin:  ${ADMIN_URL}  (separate app — cd admin && npm start)`);
   console.log(`API:    ${API.origin}/vptmago/v1  (ensure backend is running)`);
 });

@@ -16,7 +16,7 @@ Your vision is a full **mango booking & delivery platform** with a **User App** 
 | Track order by ID (`order-status.html`) | Done |
 | My order history (`my-orders.html`) | Done |
 
-### Admin panel (`/mango/admin/` — code in `frontend/admin/`)
+### Admin panel (`admin/` — port 3001)
 | Feature | Status |
 |--------|--------|
 | Secure admin login | Done |

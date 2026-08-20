@@ -89,6 +89,18 @@ async function fetchOrdersByUserId(userId) {
   });
 }
 
+async function fetchOrdersByContact(phoneInput, emailInput) {
+  const phone = phoneInput ? normalizeOrderPhone(phoneInput) : '';
+  const email = normalizeEmail(emailInput);
+  if (!phone && !email) return [];
+
+  const rows = await prisma.order.findMany({
+    orderBy: { created_at: 'desc' },
+    take: 80,
+  });
+  return rows.filter((order) => orderMatchesContact(order, phone, email));
+}
+
 module.exports = {
   normalizeOrderPhone,
   normalizeEmail,
@@ -96,4 +108,5 @@ module.exports = {
   resolveUserIdForOrder,
   linkOrphanOrdersToUser,
   fetchOrdersByUserId,
+  fetchOrdersByContact,
 };

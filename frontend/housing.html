@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Housing Society Mangoes — Village Mangoes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="ux.css" />
+  <link rel="icon" href="assets/village-mangoes-logo.png" type="image/png" />
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+  <div class="top-banner">Fresh From Our Village To Your Home | Free Delivery on Orders Above ₹1999</div>
+
+  <header class="header">
+    <div class="container header__inner">
+      <a href="/" class="logo">
+        <img src="assets/village-mangoes-logo.png" alt="Village Mangoes" class="logo__img" width="52" height="52" />
+        <span class="logo__wordmark">
+          <span class="logo__name"><span class="logo__v">V</span>illage</span>
+          <span class="logo__mangoes">Mangoes</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/housing" class="is-active">Housing</a>
+        <a href="/apartments-community">Apartments &amp; Community</a>
+        <a href="/corporate-gifting">Corporate Gifting</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header__actions">
+        <a href="/cart" class="btn btn--yellow btn--sm btn--cart-header" aria-label="Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          Cart (<span class="cart-badge">0</span>)
+        </a>
+        <div id="auth-slot"></div>
+        <button class="nav-toggle" aria-label="Open menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero hero--banners shop-banner" id="housing-banners">
+      <div class="hero-gallery" id="hero-gallery" data-banner-page="housing">
+        <button type="button" class="hero-gallery__nav hero-gallery__nav--prev" id="hero-prev" aria-label="Previous banner">‹</button>
+        <div class="hero-gallery__track" id="hero-gallery-track"></div>
+        <button type="button" class="hero-gallery__nav hero-gallery__nav--next" id="hero-next" aria-label="Next banner">›</button>
+        <div class="hero-gallery__dots" id="hero-gallery-dots" hidden></div>
+        <div class="shop-banner__copy" data-page-hero="housing">
+          <p class="pill" data-hero-pill>Housing societies</p>
+          <h1 data-hero-title>Mangoes for housing communities</h1>
+          <p data-hero-desc>Festival hampers and everyday crates for housing societies — pick a variety below, same products as our main shop.</p>
+          <div class="shop-page-hero__ctas shop-banner__ctas">
+            <a href="#shop-products" class="btn btn--yellow" data-hero-cta>Shop mangoes</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop-products" class="products">
+      <div class="container">
+        <div class="section-head" data-page-shop="housing">
+          <h2 data-shop-title>Shop mangoes</h2>
+          <p data-shop-subtitle>Hand-selected varieties from India's finest mango regions</p>
+        </div>
+        <div class="product-category-bar" id="product-category-bar" hidden></div>
+        <div class="products__grid" id="product-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div class="footer__brand">
+        <a href="/" class="logo logo--light logo--compact">
+          <img src="assets/village-mangoes-logo.png" alt="Village Mangoes" class="logo__img" width="44" height="44" />
+          <span class="logo__wordmark">
+            <span class="logo__name"><span class="logo__v">V</span>illage</span>
+            <span class="logo__mangoes">Mangoes</span>
+          </span>
+        </a>
+        <p>Farm-fresh premium mangoes delivered across India.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="/#products">Shop Mangoes</a></li>
+          <li><a href="/housing">Housing</a></li>
+          <li><a href="/apartments-community">Apartments &amp; Community</a></li>
+          <li><a href="/corporate-gifting">Corporate Gifting</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <ul>
+          <li><a href="/login">Login</a></li>
+          <li><a href="/signup">Sign Up</a></li>
+          <li><a href="/cart">Your Cart</a></li>
+        </ul>
+      </div>
+      <div class="footer__contact">
+        <h4>Contact</h4>
+        <ul>
+          <li>+91 98765 43210</li>
+          <li>hello@villagemangoes.in</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <div class="container">
+        <p>&copy; 2026 Village Mangoes. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div id="hero-lightbox" class="hero-lightbox" hidden>
+    <button type="button" class="hero-lightbox__close" id="hero-lightbox-close" aria-label="Close">×</button>
+    <img id="hero-lightbox-img" alt="" />
+    <p class="hero-lightbox__title" id="hero-lightbox-title"></p>
+    <a class="btn btn--yellow hero-lightbox__link" id="hero-lightbox-link" hidden>Open</a>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">↑</button>
+
+  <script src="config.js"></script>
+  <script src="routes.js"></script>
+  <script src="api.js?v=6"></script>
+  <script src="image-utils.js"></script>
+  <script src="products-data.js"></script>
+  <script src="locations-data.js"></script>
+  <script src="catalog-loader.js?v=5"></script>
+  <script src="cart-utils.js"></script>
+  <script src="auth-utils.js"></script>
+  <script src="ui.js"></script>
+  <script src="script.js?v=10"></script>
+</body>
+</html>

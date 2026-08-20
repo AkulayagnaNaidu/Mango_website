@@ -164,6 +164,10 @@ async function refreshSessionFromServer() {
   const session = readSession();
   if (!session?.id) return null;
 
+  if (typeof isLocalUserId === "function" && isLocalUserId(session.id)) {
+    return session;
+  }
+
   if (typeof apiGetMe !== "function") return session;
 
   try {
@@ -171,12 +175,9 @@ async function refreshSessionFromServer() {
     if (data?.user) {
       return saveSession(data.user);
     }
-    logoutUser();
-    return null;
   } catch (err) {
     if (isStaleSessionError(err)) {
-      logoutUser();
-      return null;
+      return session;
     }
   }
   return session;
@@ -263,48 +264,105 @@ function getAuthPageContext() {
   return null;
 }
 
+function escapeAuthHtml(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function closeAccountMenu() {
+  const panel = document.getElementById("account-menu-panel");
+  const btn = document.getElementById("account-menu-btn");
+  if (panel) panel.hidden = true;
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+function wireAccountMenu() {
+  const menu = document.getElementById("account-menu");
+  const btn = document.getElementById("account-menu-btn");
+  const panel = document.getElementById("account-menu-panel");
+  if (!menu || !btn || !panel) return;
+
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const willOpen = panel.hidden;
+    panel.hidden = !willOpen;
+    btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+  });
+
+  if (!document.body.dataset.accountMenuDoc) {
+    document.body.dataset.accountMenuDoc = "1";
+    document.addEventListener("click", (e) => {
+      const m = document.getElementById("account-menu");
+      if (m && !m.contains(e.target)) closeAccountMenu();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAccountMenu();
+    });
+  }
+
+  document.getElementById("btn-logout")?.addEventListener("click", () => {
+    logoutUser();
+    showToast("You have been logged out", "info");
+    setTimeout(() => {
+      window.location.href = typeof STORE_ROUTES !== "undefined" ? STORE_ROUTES.home : "/";
+    }, 600);
+  });
+}
+
 function updateAuthHeader() {
   const slot = document.getElementById("auth-slot");
   if (!slot) return;
 
   const authPage = getAuthPageContext();
+  const routes = typeof STORE_ROUTES !== "undefined" ? STORE_ROUTES : {};
 
   if (isLoggedIn()) {
-    const user = getCurrentUser();
-    const firstName = (user?.name || "there").split(" ")[0];
+    const user = getCurrentUser() || {};
+    const fullName = user.name || "Customer";
+    const firstName = String(fullName).split(" ")[0];
+    const initial = (firstName.charAt(0) || "V").toUpperCase();
     slot.innerHTML = `
-      <span class="auth-user">Hi, ${firstName}</span>
-      <a href="${typeof STORE_ROUTES !== "undefined" ? STORE_ROUTES.myOrders : "/my-orders"}" class="btn btn--outline btn--sm">My Orders</a>
-      <button type="button" class="btn btn--outline btn--sm" id="btn-logout">Logout</button>
+      <div class="account-menu" id="account-menu">
+        <button type="button" class="account-menu__btn" id="account-menu-btn" aria-expanded="false" aria-haspopup="true">
+          <span class="account-menu__avatar">${escapeAuthHtml(initial)}</span>
+          <span class="account-menu__hello">Hi, ${escapeAuthHtml(firstName)}</span>
+          <span class="account-menu__caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="account-menu__panel" id="account-menu-panel" hidden>
+          <div class="account-menu__banner">
+            <strong>${escapeAuthHtml(fullName)}</strong>
+            <small>${escapeAuthHtml(user.email || user.phone || "Village Mangoes account")}</small>
+          </div>
+          <a href="${routes.products || "/#products"}">Shop mangoes</a>
+          <a href="${routes.myOrders || "/my-orders"}">My Orders</a>
+          <a href="${routes.orderStatus || "/order-status"}">Track order</a>
+          <a href="${routes.cart || "/cart"}">Cart</a>
+          <a href="${routes.checkout || "/checkout"}">Checkout</a>
+          <a href="${routes.corporateGifting || "/corporate-gifting"}">Corporate gifting</a>
+          <button type="button" id="btn-logout">Logout</button>
+        </div>
+      </div>
     `;
-    const logoutBtn = document.getElementById("btn-logout");
-    if (logoutBtn) {
-      logoutBtn.addEventListener("click", () => {
-        logoutUser();
-        showToast("You have been logged out", "info");
-        setTimeout(() => {
-          window.location.href = typeof STORE_ROUTES !== "undefined" ? STORE_ROUTES.home : "/";
-        }, 600);
-      });
-    }
+    wireAccountMenu();
     return;
   }
 
   if (authPage === "login") {
-    slot.innerHTML = `<a href="${typeof STORE_ROUTES !== "undefined" ? STORE_ROUTES.signup : "/signup"}" class="btn btn--yellow btn--sm">Create Account</a>`;
+    slot.innerHTML = `<a href="${routes.signup || "/signup"}" class="btn btn--yellow btn--sm">Create Account</a>`;
     return;
   }
 
   if (authPage === "signup") {
-    slot.innerHTML = `<a href="${typeof STORE_ROUTES !== "undefined" ? STORE_ROUTES.login : "/login"}" class="btn btn--outline btn--sm">Login</a>`;
+    slot.innerHTML = `<a href="${routes.login || "/login"}" class="btn btn--outline btn--sm">Login</a>`;
     return;
   }
 
-  const loginUrl = typeof STORE_ROUTES !== "undefined" ? STORE_ROUTES.login : "/login";
-  const signupUrl = typeof STORE_ROUTES !== "undefined" ? STORE_ROUTES.signup : "/signup";
   slot.innerHTML = `
-    <a href="${loginUrl}" class="btn btn--outline btn--sm">Login</a>
-    <a href="${signupUrl}" class="btn btn--yellow btn--sm">Sign Up</a>
+    <a href="${routes.login || "/login"}" class="btn btn--outline btn--sm">Login</a>
+    <a href="${routes.signup || "/signup"}" class="btn btn--yellow btn--sm">Sign Up</a>
   `;
 }
 

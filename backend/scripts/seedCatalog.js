@@ -6,6 +6,13 @@ const {
   SEED_LOCATIONS,
   SEED_COUPONS,
   SEED_SETTINGS,
+  SEED_HERO_SLIDES,
+  SEED_CORP_SLIDES,
+  SEED_HOUSING_SLIDES,
+  SEED_APARTMENTS_SLIDES,
+  SEED_PAGE_HEROES,
+  SEED_GIFT_PACKAGES,
+  SEED_GIFT_AUDIENCES,
 } = require('../data/catalogSeed');
 
 async function seed() {
@@ -98,6 +105,67 @@ async function seed() {
     },
   });
   console.log('  Site settings: OK');
+
+  for (const slide of [...SEED_HERO_SLIDES, ...SEED_CORP_SLIDES, ...SEED_HOUSING_SLIDES, ...SEED_APARTMENTS_SLIDES]) {
+    await prisma.heroSlide.upsert({
+      where: { id: slide.id },
+      create: { ...slide, active: true },
+      update: {
+        image: slide.image,
+        title: slide.title,
+        link: slide.link,
+        alt: slide.alt,
+        page: slide.page || 'home',
+        sort_order: slide.sort_order,
+      },
+    });
+  }
+  console.log(`  Hero banners: ${SEED_HERO_SLIDES.length}`);
+  console.log(`  Corporate banners: ${SEED_CORP_SLIDES.length}`);
+  console.log(`  Housing banners: ${SEED_HOUSING_SLIDES.length}`);
+  console.log(`  Apartments banners: ${SEED_APARTMENTS_SLIDES.length}`);
+
+  for (const hero of SEED_PAGE_HEROES) {
+    await prisma.pageHero.upsert({
+      where: { id: hero.id },
+      create: hero,
+      update: hero,
+    });
+  }
+  console.log(`  Page copy: ${SEED_PAGE_HEROES.length}`);
+
+  for (const pkg of SEED_GIFT_PACKAGES) {
+    await prisma.giftPackage.upsert({
+      where: { id: pkg.id },
+      create: { ...pkg, active: true },
+      update: {
+        name: pkg.name,
+        price: pkg.price,
+        features: pkg.features,
+        featured: pkg.featured,
+        product_id: pkg.product_id,
+        sort_order: pkg.sort_order,
+      },
+    });
+  }
+  console.log(`  Gift packages: ${SEED_GIFT_PACKAGES.length}`);
+
+  for (const aud of SEED_GIFT_AUDIENCES) {
+    await prisma.giftAudience.upsert({
+      where: { id: aud.id },
+      create: { ...aud, active: true },
+      update: {
+        name: aud.name,
+        description: aud.description,
+        image: aud.image,
+        link: aud.link,
+        cta: aud.cta,
+        featured: aud.featured,
+        sort_order: aud.sort_order,
+      },
+    });
+  }
+  console.log(`  Gift audiences: ${SEED_GIFT_AUDIENCES.length}`);
   console.log('Catalog seed complete.');
 }
 

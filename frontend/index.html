@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=9" />
   <link rel="stylesheet" href="ux.css" />
   <link rel="icon" href="assets/village-mangoes-logo.png" type="image/png" />
 </head>
@@ -26,9 +26,10 @@
       </a>
       <nav class="nav" aria-label="Main navigation">
         <a href="#home">Home</a>
-        <a href="#products">Products</a>
+        <a href="/housing">Housing</a>
+        <a href="/apartments-community">Apartments &amp; Community</a>
         <a href="/corporate-gifting">Corporate Gifting</a>
-        <a href="#locations" title="Delivery Locations">Delivery</a>
+        <a href="#products">Products</a>
         <a href="#contact">Contact</a>
       </nav>
       <div class="header__actions">
@@ -45,37 +46,12 @@
   </header>
 
   <main id="main">
-    <section id="home" class="hero">
-      <div class="container hero__grid">
-        <div class="hero__content">
-          <span class="pill">100% Fresh &amp; Organic</span>
-          <h1 class="hero__title">
-            Premium Mangoes<br />
-            <span class="text-green">Direct from Farms</span>
-          </h1>
-          <p class="hero__desc">
-            Handpicked at peak ripeness from trusted farms across India. Farm-fresh sweetness delivered to your doorstep within 24 hours.
-          </p>
-          <div class="hero__ctas">
-            <a href="#products" class="btn btn--yellow">Buy Now</a>
-            <a href="/corporate-gifting" class="btn btn--green">Corporate Gifting</a>
-          </div>
-          <div class="hero__stats">
-            <div><strong>50K+</strong><span>Happy Customers</span></div>
-            <div><strong>24h</strong><span>Delivery</span></div>
-            <div><strong>4.9★</strong><span>Rating</span></div>
-          </div>
-        </div>
-        <div class="hero__visual">
-          <div class="hero__blob"></div>
-          <img
-            src="assets/hero-mango.jpg"
-            alt="Fresh ripe mangoes in a wooden crate"
-            class="hero__img"
-            width="480"
-            height="560"
-          />
-        </div>
+    <section id="home" class="hero hero--banners" aria-label="Home banners">
+      <div class="hero-gallery" id="hero-gallery">
+        <button type="button" class="hero-gallery__nav hero-gallery__nav--prev" id="hero-prev" aria-label="Previous banner">‹</button>
+        <div class="hero-gallery__track" id="hero-gallery-track"></div>
+        <button type="button" class="hero-gallery__nav hero-gallery__nav--next" id="hero-next" aria-label="Next banner">›</button>
+        <div class="hero-gallery__dots" id="hero-gallery-dots" hidden></div>
       </div>
     </section>
 
@@ -83,28 +59,28 @@
       <div class="container features__grid">
         <article class="feature">
           <div class="feature__icon feature__icon--yellow">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <img src="assets/icon-fresh.png" alt="" width="40" height="40" />
           </div>
           <h3>Freshly Picked</h3>
           <p>Harvested at perfect ripeness</p>
         </article>
         <article class="feature">
           <div class="feature__icon feature__icon--green">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <img src="assets/icon-farmers.png" alt="" width="40" height="40" />
           </div>
           <h3>Direct from Farmers</h3>
           <p>No middlemen, fair prices</p>
         </article>
         <article class="feature">
           <div class="feature__icon feature__icon--yellow">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <img src="assets/icon-packaging.png" alt="" width="40" height="40" />
           </div>
           <h3>Safe Packaging</h3>
           <p>Eco-friendly, damage-free</p>
         </article>
         <article class="feature">
           <div class="feature__icon feature__icon--green">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            <img src="assets/icon-delivery.png" alt="" width="40" height="40" />
           </div>
           <h3>Fastest Delivery</h3>
           <p>Express shipping nationwide</p>
@@ -113,6 +89,11 @@
     </section>
 
     <section id="products" class="products">
+      <div class="gifting-audiences products-audiences">
+        <div class="container">
+          <div class="gifting-audiences__grid" id="home-audiences-grid"></div>
+        </div>
+      </div>
       <div class="container">
         <div class="section-head">
           <h2>Featured Products</h2>
@@ -127,12 +108,13 @@
     </section>
 
     <section id="gifting" class="gifting" tabindex="-1">
+      <div class="gifting__main">
       <div class="container gifting__grid">
         <div class="gifting__content">
-          <span class="pill pill--dark">Corporate &amp; Social Gifting</span>
-          <h2>Premium Mango Gifting for Societies &amp; Corporates</h2>
+          <span class="pill pill--dark">Corporate Gifting</span>
+          <h2>Premium Mango Gifting for Corporates</h2>
           <p>
-            Delight your team, clients, or housing society with curated mango gift boxes. Bulk pricing, custom branding, and scheduled delivery available.
+            Delight your team, clients, housing society, apartment complex, or community with curated mango gift boxes. Bulk pricing, custom branding, and scheduled delivery available.
           </p>
           <ul class="check-list">
             <li>Custom gift boxes with your branding</li>
@@ -140,7 +122,7 @@
             <li>Pan-India delivery with freshness guarantee</li>
           </ul>
           <div class="gifting__ctas">
-            <a href="/corporate-gifting" class="btn btn--dark">View Gift Packages</a>
+            <a href="/#products" class="btn btn--dark">View all groups</a>
             <a href="/corporate-gifting#quote" class="btn btn--outline">Request Quote</a>
           </div>
         </div>
@@ -152,6 +134,7 @@
             height="420"
           />
         </div>
+      </div>
       </div>
     </section>
 
@@ -264,19 +247,26 @@
     </div>
   </footer>
 
+  <div id="hero-lightbox" class="hero-lightbox" hidden>
+    <button type="button" class="hero-lightbox__close" id="hero-lightbox-close" aria-label="Close">×</button>
+    <img id="hero-lightbox-img" alt="" />
+    <p class="hero-lightbox__title" id="hero-lightbox-title"></p>
+    <a class="btn btn--yellow hero-lightbox__link" id="hero-lightbox-link" hidden>Open</a>
+  </div>
+
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
   <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">↑</button>
 
   <script src="config.js"></script>
   <script src="routes.js"></script>
-  <script src="api.js"></script>
+  <script src="api.js?v=3"></script>
   <script src="image-utils.js"></script>
   <script src="products-data.js"></script>
   <script src="locations-data.js"></script>
-  <script src="catalog-loader.js"></script>
+  <script src="catalog-loader.js?v=3"></script>
   <script src="cart-utils.js"></script>
   <script src="auth-utils.js"></script>
   <script src="ui.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>

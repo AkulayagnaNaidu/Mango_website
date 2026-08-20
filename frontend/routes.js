@@ -1,8 +1,10 @@
 /**
  * Storefront URL helpers — use clean paths (see serve.json).
- * Admin: /mango/admin/ (no link on the store; type URL in browser).
+ * Admin is a separate app (local: http://localhost:3001/).
  */
-const MANGO_ADMIN_PATH = "/mango/admin/";
+const MANGO_ADMIN_URL =
+  (typeof window !== "undefined" && window.MANGO_ADMIN_URL) ||
+  "http://localhost:3001/";
 
 const STORE_ROUTES = {
   home: "/",
@@ -15,10 +17,12 @@ const STORE_ROUTES = {
   login: "/login",
   signup: "/signup",
   corporateGifting: "/corporate-gifting",
+  housing: "/housing",
+  apartmentsCommunity: "/apartments-community",
   myOrders: "/my-orders",
   orderStatus: "/order-status",
   orderSuccess: "/order-success",
-  admin: MANGO_ADMIN_PATH,
+  admin: MANGO_ADMIN_URL,
 };
 
 const DEFAULT_PRODUCT_ID = "alphonso";

@@ -5,136 +5,18 @@
 }
 
 #packages,
-#quote {
+#quote,
+#corp-banners {
   scroll-margin-top: calc(var(--header-h) + 1.25rem);
 }
 
-/* Hero */
-.corp-hero {
-  background: var(--green);
-  color: var(--white);
-  padding: 3.5rem 0 4rem;
+.corp-page .hero--banners {
+  background: var(--cream, #fff8ee);
 }
 
-.corp-hero__grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 3rem;
-  align-items: center;
-}
-
-.corp-hero .pill--light {
-  background: rgba(255, 255, 255, 0.2);
-  color: var(--white);
-  box-shadow: none;
-}
-
-.corp-hero__title {
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 4.5vw, 3rem);
-  font-weight: 700;
-  line-height: 1.15;
-  margin-bottom: 1rem;
-}
-
-.corp-hero__desc {
-  font-size: 1.05rem;
-  opacity: 0.92;
-  max-width: 520px;
-  margin-bottom: 1.75rem;
-  line-height: 1.65;
-}
-
-.corp-hero__ctas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 2.25rem;
-}
-
-.corp-hero__stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 2.5rem;
-}
-
-.corp-hero__stats div {
-  display: flex;
-  flex-direction: column;
-}
-
-.corp-hero__stats strong {
-  font-size: 1.35rem;
-  font-weight: 700;
-}
-
-.corp-hero__stats span {
-  font-size: 0.85rem;
-  opacity: 0.85;
-}
-
-.corp-hero__frame {
-  background: var(--yellow-light);
-  border-radius: var(--radius-lg);
-  padding: 2rem;
-  box-shadow: var(--shadow);
-}
-
-.corp-hero__frame img {
-  border-radius: var(--radius);
-  width: 100%;
-  object-fit: cover;
-  aspect-ratio: 1;
-}
-
-/* Occasions */
-.corp-occasions {
-  padding: 4.5rem 0;
-}
-
-.corp-occasions__grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-}
-
-.corp-occasion-card {
-  background: var(--white);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  border: 1px solid #f0f0f0;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.corp-occasion-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow);
-}
-
-.corp-occasion-card__img {
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background: var(--green-light);
-}
-
-.corp-occasion-card__img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.corp-occasion-card h3 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  padding: 1.25rem 1.25rem 0.5rem;
-}
-
-.corp-occasion-card p {
-  font-size: 0.9rem;
-  color: var(--gray);
-  padding: 0 1.25rem 1.5rem;
-  line-height: 1.55;
+.corp-banners-strip {
+  padding: 0 0 0.5rem;
+  background: #fff8ee;
 }
 
 /* Packages */
@@ -277,6 +159,12 @@
   margin: 0 auto 1rem;
 }
 
+.corp-benefit__icon img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
 .corp-benefit h3 {
   font-size: 1rem;
   font-weight: 700;
@@ -384,7 +272,6 @@
 
 /* Responsive */
 @media (max-width: 1024px) {
-  .corp-hero__grid,
   .corp-packages__grid,
   .corp-benefits__grid {
     grid-template-columns: 1fr 1fr;
@@ -397,29 +284,9 @@
     margin-inline: auto;
     width: 100%;
   }
-
-  .corp-occasions__grid {
-    grid-template-columns: 1fr;
-    max-width: 480px;
-    margin-inline: auto;
-  }
 }
 
 @media (max-width: 768px) {
-  .corp-hero__grid {
-    grid-template-columns: 1fr;
-    text-align: center;
-  }
-
-  .corp-hero__desc {
-    margin-inline: auto;
-  }
-
-  .corp-hero__ctas,
-  .corp-hero__stats {
-    justify-content: center;
-  }
-
   .corp-packages__grid,
   .corp-benefits__grid {
     grid-template-columns: 1fr;

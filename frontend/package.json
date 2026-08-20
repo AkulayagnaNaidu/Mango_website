@@ -2,7 +2,7 @@
   "name": "village-mangoes",
   "version": "1.0.0",
   "private": true,
-  "description": "Village Mangoes — premium mangoes fresh from our village to your home",
+  "description": "Village Mangoes — customer storefront",
   "scripts": {
     "start": "node dev-server.cjs",
     "start:static": "serve . -l 3000",

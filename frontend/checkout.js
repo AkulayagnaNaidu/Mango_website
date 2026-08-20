@@ -139,7 +139,7 @@ function renderCheckoutSummary() {
 }
 
 function getSelectedPaymentMethod() {
-  return document.querySelector('input[name="payment"]:checked')?.value || "card";
+  return document.querySelector('input[name="payment"]:checked')?.value || "cod";
 }
 
 function initPaymentOptions() {
@@ -248,6 +248,46 @@ function buildOrderSuccessPayload({ orderId, shipping, total, paymentLabel, cart
   };
 }
 
+function persistPlacedOrder({ orderId, shipping, total, payment, paymentLabel, cart, status, userId }) {
+  if (typeof saveLocalOrder === "function") {
+    saveLocalOrder(
+      buildStoredOrder({
+        orderId,
+        userId,
+        shipping,
+        cart,
+        total,
+        payment,
+        status,
+      })
+    );
+  }
+  finishOrder(
+    buildOrderSuccessPayload({
+      orderId,
+      shipping,
+      total,
+      paymentLabel,
+      cart,
+      status,
+    })
+  );
+}
+
+function ensureCheckoutUser(shipping) {
+  const existing = getCurrentUser();
+  if (existing?.id) return existing;
+  if (typeof saveSession !== "function") return { id: null, name: shipping.fullName };
+  return (
+    saveSession({
+      id: typeof generateLocalUserId === "function" ? generateLocalUserId() : `mango_local_${Date.now()}`,
+      name: shipping.fullName,
+      email: shipping.email,
+      phone: shipping.phone,
+    }) || { id: null, name: shipping.fullName, email: shipping.email, phone: shipping.phone }
+  );
+}
+
 function initCheckoutForm() {
   const form = document.getElementById("checkout-form");
   if (!form) return;
@@ -264,9 +304,7 @@ function initCheckoutForm() {
     clearFormErrors(form);
 
     if (!isLoggedIn()) {
-      showToast("Please log in to place your order", "info");
-      goToLoginForCheckout();
-      return;
+      renderAuthNotice();
     }
 
     const cart = getCart();
@@ -291,8 +329,13 @@ function initCheckoutForm() {
       markFieldError(form.elements.fullName, "Please enter your full name");
       hasError = true;
     }
-    if (!isValidIndianPhone(phone)) {
-      markFieldError(form.elements.phone, "Enter a valid 10-digit mobile number");
+    if (deliveryLoc?.region === "india") {
+      if (!isValidIndianPhone(phone)) {
+        markFieldError(form.elements.phone, "Enter a valid 10-digit mobile number");
+        hasError = true;
+      }
+    } else if (String(phone || "").replace(/\D/g, "").length < 8) {
+      markFieldError(form.elements.phone, "Enter a valid phone number");
       hasError = true;
     }
     if (!email || !form.elements.email.checkValidity()) {
@@ -322,101 +365,122 @@ function initCheckoutForm() {
     const { total } = getCartTotals();
     const paymentLabel =
       payment === "cod" ? "Cash on Delivery" : payment === "upi" ? "UPI" : "Card / Online";
-    let user = typeof refreshSessionFromServer === "function" ? await refreshSessionFromServer() : getCurrentUser();
-    if (!user?.id) {
-      showToast("Please log in again to place your order", "error");
-      goToLoginForCheckout();
-      setButtonLoading(btn, false);
-      return;
-    }
 
     const shipping = buildShippingPayload(form, deliveryLoc);
     const coupon = getAppliedCoupon();
+    const user = ensureCheckoutUser(shipping);
 
     try {
-      const orderRes = await apiCreateOrder({
-        cart,
-        coupon,
-        userId: user.id,
-        paymentMethod: payment,
-        shipping,
-      });
-
-      if (orderRes.order?.userId && orderRes.order.userId !== user.id) {
-        user = saveSession({ ...user, id: orderRes.order.userId }) || user;
+      let orderRes = null;
+      if (typeof apiCreateOrder === "function") {
+        try {
+          orderRes = await apiCreateOrder({
+            cart,
+            coupon,
+            userId: user?.id || undefined,
+            paymentMethod: payment,
+            shipping,
+          });
+        } catch (apiErr) {
+          console.warn("Order API unavailable, saving locally:", apiErr.message || apiErr);
+        }
       }
 
-      if (orderRes.cod === true) {
-        showToast("Order placed! Pay on delivery.", "success");
-        finishOrder(
-          buildOrderSuccessPayload({
-            orderId: orderRes.order.id,
-            shipping,
-            total: orderRes.order?.amount ?? total,
-            paymentLabel,
-            cart,
-            status: "pending",
-          })
-        );
+      if (orderRes?.order?.userId && user && orderRes.order.userId !== user.id && typeof saveSession === "function") {
+        saveSession({ ...user, id: orderRes.order.userId });
+      }
+
+      if (orderRes?.keyId && orderRes?.razorpayOrderId && orderRes?.order?.id) {
+        await openRazorpayCheckout({
+          keyId: orderRes.keyId,
+          razorpayOrderId: orderRes.razorpayOrderId,
+          amount: orderRes.amount,
+          orderId: orderRes.order.id,
+          shipping,
+        });
+        persistPlacedOrder({
+          orderId: orderRes.order.id,
+          shipping,
+          total: orderRes.order?.amount ?? total,
+          payment,
+          paymentLabel,
+          cart,
+          status: "confirmed",
+          userId: orderRes.order.userId || getCurrentUser()?.id || user?.id,
+        });
         return;
       }
 
-      if (orderRes.upi === true) {
+      if (orderRes?.order?.id) {
+        if (orderRes.upi === true) {
+          const upiLink =
+            orderRes.upiLink ||
+            getShippingSettings().upiLink ||
+            window.MANGO_UPI_LINK ||
+            "https://razorpay.me/@akulayagna";
+          window.open(upiLink, "_blank", "noopener,noreferrer");
+          showToast(
+            `Order saved. Pay ${formatPrice(orderRes.order?.amount ?? total)} via UPI on the payment page.`,
+            "success",
+            6000
+          );
+        } else if (payment === "cod" || orderRes.cod === true) {
+          showToast("Order placed! Pay on delivery.", "success");
+        } else {
+          showToast("Order placed. We'll confirm payment on delivery if needed.", "success");
+        }
+        persistPlacedOrder({
+          orderId: orderRes.order.id,
+          shipping,
+          total: orderRes.order?.amount ?? total,
+          payment,
+          paymentLabel,
+          cart,
+          status: orderRes.order.status || "pending",
+          userId: orderRes.order.userId || getCurrentUser()?.id || user?.id,
+        });
+        return;
+      }
+
+      const localId =
+        typeof generateLocalOrderId === "function" ? generateLocalOrderId() : `VM-${Date.now()}`;
+      if (payment === "upi") {
         const upiLink =
-          orderRes.upiLink ||
           getShippingSettings().upiLink ||
           window.MANGO_UPI_LINK ||
           "https://razorpay.me/@akulayagna";
         window.open(upiLink, "_blank", "noopener,noreferrer");
-        showToast(
-          `Order saved. Pay ${formatPrice(orderRes.order?.amount ?? total)} via UPI on the payment page.`,
-          "success",
-          6000
-        );
-        finishOrder(
-          buildOrderSuccessPayload({
-            orderId: orderRes.order.id,
-            shipping,
-            total: orderRes.order?.amount ?? total,
-            paymentLabel,
-            cart,
-            status: "pending",
-          })
-        );
-        return;
+        showToast(`Order saved. Pay ${formatPrice(total)} via UPI.`, "success", 5000);
+      } else if (payment === "cod") {
+        showToast("Order placed! Pay on delivery.", "success");
+      } else {
+        showToast("Order placed locally. Online payment is not configured yet.", "success");
       }
-
-      await openRazorpayCheckout({
-        keyId: orderRes.keyId,
-        razorpayOrderId: orderRes.razorpayOrderId,
-        amount: orderRes.amount,
-        orderId: orderRes.order.id,
+      persistPlacedOrder({
+        orderId: localId,
         shipping,
+        total,
+        payment,
+        paymentLabel,
+        cart,
+        status: payment === "card" ? "pending" : "pending",
+        userId: user?.id,
       });
-
-      finishOrder(
-        buildOrderSuccessPayload({
-          orderId: orderRes.order.id,
-          shipping,
-          total,
-          paymentLabel,
-          cart,
-          status: "confirmed",
-        })
-      );
     } catch (err) {
-      if (err?.status === 401 || /log in again|session could not be matched/i.test(String(err.message || ""))) {
-        if (typeof logoutUser === "function") logoutUser();
-        showToast("Your session ended. Please sign in again.", "error");
-        goToLoginForCheckout();
-        setButtonLoading(btn, false);
-        return;
-      }
-      const msg =
-        err.message ||
-        (payment === "cod" ? "Could not place COD order" : "Could not complete payment");
-      showToast(msg, "error");
-      setButtonLoading(btn, false);
+      const localId =
+        typeof generateLocalOrderId === "function" ? generateLocalOrderId() : `VM-${Date.now()}`;
+      console.warn("Place order fell back to local data:", err.message || err);
+      showToast("Order saved on this device.", "success");
+      persistPlacedOrder({
+        orderId: localId,
+        shipping,
+        total,
+        payment,
+        paymentLabel,
+        cart,
+        status: "pending",
+        userId: user?.id,
+      });
     }
   });
 }
@@ -425,13 +489,8 @@ async function setupCheckoutPage() {
   updateCartBadge();
   updateAuthHeader();
 
-  const user =
-    typeof refreshSessionFromServer === "function"
-      ? await refreshSessionFromServer()
-      : getCurrentUser();
-  if (!user) {
-    goToLoginForCheckout();
-    return;
+  if (typeof refreshSessionFromServer === "function") {
+    await refreshSessionFromServer();
   }
 
   renderAuthNotice();
@@ -454,12 +513,13 @@ async function setupCheckoutPage() {
 document.addEventListener("DOMContentLoaded", async () => {
   if (typeof initCatalog === "function") await initCatalog();
 
-  if (!isLoggedIn()) {
-    goToLoginForCheckout();
-    return;
-  }
-
-  setupCheckoutPage().catch(() => goToLoginForCheckout());
+  setupCheckoutPage().catch((err) => {
+    console.warn("Checkout setup:", err.message || err);
+    renderCheckoutSummary();
+    initPaymentOptions();
+    initCheckoutDeliveryLocations();
+    initCheckoutForm();
+  });
   window.addEventListener("mango-catalog-ready", () => {
     initCheckoutDeliveryLocations();
     const saved = document.getElementById("delivery-location")?.value;

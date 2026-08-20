@@ -17,7 +17,7 @@ const app = express();
 const API_BASE = '/vptmago/v1';
 
 const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
-const MANGO_ADMIN_DIR = path.join(FRONTEND_DIR, 'admin');
+const MANGO_ADMIN_DIR = path.join(__dirname, '..', 'admin');
 
 /** Extensionless storefront URLs (same behaviour as frontend/serve.json) */
 const FRONTEND_CLEAN_HTML = [
@@ -27,6 +27,8 @@ const FRONTEND_CLEAN_HTML = [
   ['login', 'login.html'],
   ['signup', 'signup.html'],
   ['corporate-gifting', 'corporate-gifting.html'],
+  ['apartments-community', 'apartments-community.html'],
+  ['housing', 'housing.html'],
   ['my-orders', 'my-orders.html'],
   ['order-success', 'order-success.html'],
   ['order-status', 'order-status.html'],
@@ -49,7 +51,7 @@ app.post(`${API_BASE}/auth/link-orders`, linkOrdersToUser);
 app.use(`${API_BASE}/catalog`, catalogRoutes);
 app.use(`${API_BASE}/admin`, adminRoutes);
 
-/* --- Storefront + admin UI at /mango/admin (no separate admin/ folder) --- */
+/* --- Storefront + admin UI (admin/ is a separate folder, served at /mango/admin) --- */
 for (const [slug, file] of FRONTEND_CLEAN_HTML) {
   app.get(`/${slug}`, (req, res) => {
     res.sendFile(path.join(FRONTEND_DIR, file));
@@ -106,7 +108,7 @@ const PORT = process.env.PORT || 5000;
 const server = app.listen(PORT, async () => {
   console.log(`Server running on http://localhost:${PORT}`);
   console.log(`Store:     http://localhost:${PORT}/`);
-  console.log(`Admin:     http://localhost:${PORT}/mango/admin/`);
+  console.log(`Admin:     http://localhost:${PORT}/mango/admin/  (or run admin/ on :3001)`);
   console.log(`Auth API: http://localhost:${PORT}${API_BASE}/auth`);
   console.log(`DB check:  http://localhost:${PORT}${API_BASE}/health/db`);
 

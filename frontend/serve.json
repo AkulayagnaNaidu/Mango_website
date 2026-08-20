@@ -7,13 +7,10 @@
     { "source": "/login", "destination": "/login.html" },
     { "source": "/signup", "destination": "/signup.html" },
     { "source": "/corporate-gifting", "destination": "/corporate-gifting.html" },
+    { "source": "/housing", "destination": "/housing.html" },
+    { "source": "/apartments-community", "destination": "/apartments-community.html" },
     { "source": "/my-orders", "destination": "/my-orders.html" },
     { "source": "/order-success", "destination": "/order-success.html" },
-    { "source": "/order-status", "destination": "/order-status.html" },
-    { "source": "/mango/admin", "destination": "/admin/index.html" }
-  ],
-  "redirects": [
-    { "source": "/admin", "destination": "/mango/admin/", "type": 301 },
-    { "source": "/admin/**", "destination": "/mango/admin/", "type": 301 }
+    { "source": "/order-status", "destination": "/order-status.html" }
   ]
 }

@@ -2,10 +2,65 @@
 .top-banner {
   background: var(--yellow);
   text-align: center;
-  padding: 0.7rem 1.25rem;
-  font-size: 1rem;
+  padding: 0.7rem 0;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--dark);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.top-banner__track {
+  display: flex;
+  width: max-content;
+  animation: ad-banner-scroll 28s linear infinite;
+}
+
+.top-banner__group {
+  display: flex;
+  align-items: center;
+  gap: 2.25rem;
+  padding-right: 2.25rem;
+}
+
+.top-banner__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.top-banner__sep {
+  color: var(--green-dark);
+  font-weight: 800;
+}
+
+.top-banner:hover .top-banner__track {
+  animation-play-state: paused;
+}
+
+@keyframes ad-banner-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.reduce-motion .top-banner__track {
+  animation: none;
+  width: 100%;
+  justify-content: center;
+}
+.reduce-motion .top-banner__group:last-child {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-banner__track {
+    animation: none;
+    width: 100%;
+    justify-content: center;
+  }
+  .top-banner__group:last-child {
+    display: none;
+  }
 }
 
 .skip-link {
@@ -372,7 +427,8 @@ html.reduce-motion *::after {
 
 /* Field validation */
 .field--error input,
-.field--error textarea {
+.field--error textarea,
+.field--error select {
   border-color: #e53935 !important;
   background: #fff5f5 !important;
 }
@@ -625,5 +681,115 @@ html.reduce-motion *::after {
     bottom: 5rem;
     left: auto;
     right: 1rem;
+  }
+}
+
+.account-menu {
+  position: relative;
+}
+
+.account-menu__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: var(--yellow-soft);
+  border-radius: 999px;
+  padding: 0.28rem 0.7rem 0.28rem 0.28rem;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--dark);
+  cursor: pointer;
+}
+
+.account-menu__btn:hover,
+.account-menu__btn[aria-expanded="true"] {
+  background: var(--yellow);
+}
+
+.account-menu__avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--dark);
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.account-menu__caret {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+.account-menu__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  width: min(280px, calc(100vw - 1.5rem));
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+  z-index: 120;
+  overflow: hidden;
+  padding-bottom: 0.35rem;
+}
+
+.account-menu__banner {
+  background: linear-gradient(135deg, #ffc107 0%, #ffe082 100%);
+  padding: 0.95rem 1.1rem 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.account-menu__banner strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.account-menu__banner small {
+  display: block;
+  margin-top: 0.2rem;
+  color: #444;
+  font-size: 0.78rem;
+  word-break: break-all;
+}
+
+.account-menu__panel a,
+.account-menu__panel #btn-logout {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.72rem 1.1rem;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--dark);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.account-menu__panel a:hover,
+.account-menu__panel #btn-logout:hover {
+  background: var(--yellow-soft);
+}
+
+.account-menu__panel #btn-logout {
+  color: #c62828;
+  border-top: 1px solid #eee;
+  margin-top: 0.2rem;
+}
+
+@media (max-width: 768px) {
+  .account-menu__hello {
+    max-width: 7.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

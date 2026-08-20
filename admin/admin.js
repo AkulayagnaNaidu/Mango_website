@@ -29,7 +29,7 @@ const INDIAN_CITIES = [
   { id: "machilipatnam", city: "Machilipatnam", state: "Andhra Pradesh", group: "Andhra Pradesh & Telangana" },
 ];
 
-let state = { products: [], coupons: [], locations: [], admin: null };
+let state = { products: [], coupons: [], locations: [], heroSlides: [], corpSlides: [], housingSlides: [], apartmentsSlides: [], giftPackages: [], giftAudiences: [], quotes: [], admin: null };
 /** In-memory token avoids sessionStorage races right after login */
 let cachedToken = "";
 /** Bumped on login/logout so stale bootstrap requests cannot clear a new session */
@@ -504,7 +504,7 @@ function apiReachabilityHint() {
     `Cannot reach the API at ${base}. ` +
     `In a terminal run: cd backend && npm start ` +
     `(must show "Server running on http://localhost:5002"). ` +
-    `Then open http://localhost:5002/mango/admin/ or http://localhost:3000/mango/admin/ and hard-refresh (Cmd+Shift+R).`
+    `Then open http://localhost:3001/ (or http://localhost:5002/mango/admin/) and hard-refresh (Cmd+Shift+R).`
   );
 }
 
@@ -730,8 +730,15 @@ function switchPanel(name, options = {}) {
     products: "Products",
     coupons: "Coupons",
     locations: "Delivery",
-    settings: "Shipping & Banner",
+    settings: "Shipping & Ads",
+    banners: "Home banners",
+    "corp-banners": "Corporate page",
+    "housing-banners": "Housing page",
+    "apartments-banners": "Apartments page",
+    audiences: "Audience tiles",
+    packages: "Gift packages",
     orders: "Orders",
+    quotes: "Quote requests",
     admins: "Admin users",
   };
   const panelTitle = document.getElementById("panel-title");
@@ -744,9 +751,16 @@ function switchPanel(name, options = {}) {
 
   if (name === "dashboard") loadDashboard();
   else if (name === "orders") loadOrders();
+  else if (name === "quotes") loadQuotes();
   else if (name === "products") loadProducts();
   else if (name === "coupons") loadCoupons();
   else if (name === "locations") loadLocations();
+  else if (name === "banners") loadHeroSlides();
+  else if (name === "corp-banners") loadCorpBanners();
+  else if (name === "housing-banners") loadHousingBanners();
+  else if (name === "apartments-banners") loadApartmentsBanners();
+  else if (name === "audiences") loadGiftAudiences();
+  else if (name === "packages") loadGiftPackages();
   else if (name === "admins") loadAdminUsers();
 
   document.querySelector(".content")?.scrollTo?.({ top: 0, behavior: "smooth" });
@@ -863,8 +877,9 @@ function buildGallerySlotsHtml(gallery = [], mainImage = "") {
       <div class="gallery-slot__preview" id="gallery-preview-${i}">…</div>
       <div class="gallery-slot__fields">
         <label>Thumbnail ${i + 1}</label>
-        <input type="text" name="gallery_${i}" value="${escapeAttr(url)}" placeholder="Cloudinary URL, assets/…, or upload" />
+        <input type="text" name="gallery_${i}" value="${escapeAttr(url)}" placeholder="Paste URL or upload below" />
         <input type="file" id="gallery-file-${i}" accept="image/jpeg,image/png,image/webp" />
+        <p class="field-hint">Image size: <strong>800 × 800 px</strong> (square). JPG / PNG / WebP, max 5 MB.</p>
       </div>
     </div>`
     )
@@ -989,6 +1004,7 @@ async function loadDashboard(sessionToken) {
     <div class="stat-card"><strong>${s.orderCount ?? 0}</strong><span>Total orders</span></div>
     <div class="stat-card"><strong>${s.totalRevenueFormatted ?? "₹0"}</strong><span>Total earnings</span></div>
     <div class="stat-card"><strong>${s.pendingOrderCount ?? 0}</strong><span>Pending / active</span></div>
+    <div class="stat-card"><strong>${s.newQuoteCount ?? 0}</strong><span>New quote requests</span></div>
     <div class="stat-card"><strong>${s.productCount ?? 0}</strong><span>Products in catalog</span></div>`;
   }
   const freeShip = document.getElementById("set-free-shipping");
@@ -1099,17 +1115,17 @@ function editProduct(id) {
       <div class="full image-field">
         <div class="image-preview" id="img-preview-main">…</div>
         <div>
-          <label>Image URL (Cloudinary HTTPS, assets/, or upload)</label>
-          <input name="image" id="product-image-url" value="${escapeAttr(storedImage)}" required placeholder="https://res.cloudinary.com/your-cloud/image.jpg" />
-          <p class="field-hint">Leave as <code>assets/…</code> for bundled images, or paste a Cloudinary URL to replace on the store.</p>
-          <label>Upload to server (optional)</label>
+          <label>Main product image</label>
+          <input name="image" id="product-image-url" value="${escapeAttr(storedImage)}" required placeholder="Paste URL or upload below" />
+          <p class="field-hint">Image size: <strong>1000 × 1000 px</strong> (square). JPG / PNG / WebP, max 5 MB.</p>
+          <label>Upload image (1000 × 1000 px)</label>
           <input type="file" id="product-image-file" accept="image/jpeg,image/png,image/webp" />
         </div>
       </div>
 
       <div class="full gallery-slots-wrap">
         <label>Product gallery (4 thumbnails on product page)</label>
-        <p class="field-hint">These appear below the main image on the store. Upload or paste a URL for each slot.</p>
+        <p class="field-hint">Image size for each thumbnail: <strong>800 × 800 px</strong> (square). JPG / PNG / WebP, max 5 MB.</p>
         <div class="gallery-slots" id="gallery-slots">${buildGallerySlotsHtml(galleryList, storedImage)}</div>
       </div>
 
@@ -1399,6 +1415,615 @@ function wireLocationForm(form) {
       if (hasOption) groupEl.value = match.group;
     }
   });
+}
+
+function bannerPageKey(page) {
+  if (page === "corporate" || page === "housing" || page === "apartments") return page;
+  return "home";
+}
+
+const BANNER_PAGE_META = {
+  home: {
+    api: "/hero-slides",
+    track: "hero-slides-scroll",
+    stateKey: "heroSlides",
+    place: "Homepage only",
+    where: "home page",
+    other: "Corporate Gifting or Housing",
+  },
+  corporate: {
+    api: "/corporate-slides",
+    track: "corp-slides-scroll",
+    stateKey: "corpSlides",
+    place: "Corporate Gifting only",
+    where: "Corporate Gifting page",
+    other: "homepage or Housing",
+  },
+  housing: {
+    api: "/housing-slides",
+    track: "housing-slides-scroll",
+    stateKey: "housingSlides",
+    place: "Housing page only",
+    where: "Housing page",
+    other: "homepage, Corporate Gifting, or Apartments",
+  },
+  apartments: {
+    api: "/apartments-slides",
+    track: "apartments-slides-scroll",
+    stateKey: "apartmentsSlides",
+    place: "Apartments & Community only",
+    where: "Apartments & Community page",
+    other: "homepage, Corporate Gifting, or Housing",
+  },
+};
+
+async function loadHeroSlides() {
+  return loadBanners("home");
+}
+
+async function loadCorpBanners() {
+  await loadPageCopy("corporate");
+  return loadBanners("corporate");
+}
+
+async function loadHousingBanners() {
+  await loadPageCopy("housing");
+  return loadBanners("housing");
+}
+
+async function loadApartmentsBanners() {
+  await loadPageCopy("apartments");
+  return loadBanners("apartments");
+}
+
+async function loadPageCopy(id) {
+  const form = document.querySelector(`[data-page-copy="${id}"]`);
+  if (!form) return;
+  try {
+    const data = await adminRequest(`/page-heroes/${encodeURIComponent(id)}`, authOpts());
+    const hero = data.hero || {};
+    const set = (name, val) => {
+      if (form.elements[name]) form.elements[name].value = val || "";
+    };
+    set("pill", hero.pill);
+    set("title", hero.title);
+    set("description", hero.description);
+    set("ctaLabel", hero.ctaLabel);
+    set("ctaLink", hero.ctaLink);
+    set("cta2Label", hero.cta2Label);
+    set("cta2Link", hero.cta2Link);
+    set("shopTitle", hero.shopTitle);
+    set("shopSubtitle", hero.shopSubtitle);
+  } catch {
+    /* keep HTML defaults */
+  }
+}
+
+async function loadBanners(page = "home") {
+  const pageKey = bannerPageKey(page);
+  const meta = BANNER_PAGE_META[pageKey];
+  const data = await adminRequest(meta.api, authOpts());
+  const slides = data.slides || [];
+  state[meta.stateKey] = slides;
+
+  const track = document.getElementById(meta.track);
+  if (!track) return;
+  if (!slides.length) {
+    track.innerHTML = `<p class="hero-slides-empty">No banners yet for this page only. Click “Add image”. These will not appear on the ${meta.other} pages.</p>`;
+    return;
+  }
+  track.innerHTML = slides
+    .map((s) => {
+      const img = resolveImageUrl(s.imageStored || s.image);
+      return `
+      <article class="hero-slide-card ${s.active === false ? "is-hidden" : ""}" data-id="${escapeAttr(s.id)}">
+        <button type="button" class="hero-slide-card__preview" data-edit-banner="${escapeAttr(s.id)}" aria-label="Edit ${escapeAttr(s.title || "banner")}">
+          <img src="${img}" alt="${escapeAttr(s.alt || s.title || "Banner")}" />
+        </button>
+        <div class="hero-slide-card__body">
+          <strong>${escapeHtml(s.title || "Untitled")}</strong>
+          <small>${s.link ? escapeHtml(s.link) : "Opens image preview"}</small>
+          <span class="badge badge--place">${meta.place}</span>
+          <span class="badge ${s.active !== false ? "badge--on" : "badge--off"}">${s.active !== false ? "Live" : "Hidden"}</span>
+          <div class="hero-slide-card__actions">
+            <button type="button" class="btn btn--primary btn--sm" data-edit-banner="${escapeAttr(s.id)}">Edit</button>
+            <button type="button" class="btn btn--danger btn--sm" data-del-banner="${escapeAttr(s.id)}">Delete</button>
+          </div>
+        </div>
+      </article>`;
+    })
+    .join("");
+
+  track.querySelectorAll("[data-edit-banner]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const slide = slides.find((x) => x.id === btn.dataset.editBanner);
+      editHeroSlide(slide || null, pageKey);
+    });
+  });
+  track.querySelectorAll("[data-del-banner]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm(`Remove this banner from the ${meta.where}? It will not affect the other pages.`)) return;
+      await adminRequest(`${meta.api}/${encodeURIComponent(btn.dataset.delBanner)}`, {
+        method: "DELETE",
+        ...authOpts(),
+      });
+      showToast("Banner removed", "success");
+      await loadBanners(pageKey);
+    });
+  });
+}
+
+const BANNER_LINK_GROUPS = [
+  {
+    label: "Quick pick",
+    options: [
+      { value: "", label: "None — open image preview" },
+      { value: "#products", label: "Products  —  #products" },
+    ],
+  },
+  {
+    label: "Home page",
+    options: [
+      { value: "/", label: "Home  —  /" },
+      { value: "#home", label: "Home banners  —  #home" },
+      { value: "#features", label: "Why Village Mangoes  —  #features" },
+      { value: "#products", label: "Products  —  #products" },
+      { value: "#gifting", label: "Gifting  —  #gifting" },
+      { value: "#locations", label: "Delivery  —  #locations" },
+      { value: "#contact", label: "Contact  —  #contact" },
+    ],
+  },
+  {
+    label: "Shop & gifting",
+    options: [
+      { value: "/corporate-gifting", label: "Corporate gifting" },
+      { value: "/apartments-community", label: "Apartments & Community" },
+      { value: "/apartments-community#quote", label: "Apartment / community quote form" },
+      { value: "/housing", label: "Housing products" },
+      { value: "/housing#shop-products", label: "Housing shop section" },
+      { value: "/apartments-community#quote", label: "Apartment / community quote form" },
+      { value: "/corporate-gifting#packages", label: "Gift packages" },
+      { value: "/corporate-gifting#quote", label: "Request a quote" },
+      { value: "/product?id=gift-box", label: "Gift Box product" },
+      { value: "/cart", label: "Cart" },
+      { value: "/checkout", label: "Checkout" },
+    ],
+  },
+  {
+    label: "Account & orders",
+    options: [
+      { value: "/login", label: "Login" },
+      { value: "/signup", label: "Sign up" },
+      { value: "/my-orders", label: "My orders" },
+      { value: "/order-status", label: "Track order" },
+    ],
+  },
+];
+
+function normalizeBannerLink(link) {
+  const v = String(link || "").trim();
+  if (!v) return "";
+  if (v.startsWith("#")) return `/${v}`;
+  return v;
+}
+
+function linksMatch(a, b) {
+  return a === b || normalizeBannerLink(a) === normalizeBannerLink(b);
+}
+
+function bannerLinkOptions(selected) {
+  const current = String(selected || "").trim();
+  const groups = BANNER_LINK_GROUPS.map((g) => ({
+    label: g.label,
+    options: g.options.map((o) => ({ ...o })),
+  }));
+  const products = (state.products || [])
+    .filter((p) => p.id)
+    .map((p) => ({
+      value: `/product?id=${encodeURIComponent(p.id)}`,
+      label: p.name || p.id,
+    }));
+  if (products.length) {
+    groups.push({ label: "Product pages", options: products });
+  }
+  groups.push({
+    label: "Custom",
+    options: [{ value: "__custom__", label: "Custom URL…" }],
+  });
+
+  const known = groups.flatMap((g) => g.options);
+  const isKnown = !current || known.some((o) => linksMatch(o.value, current));
+
+  const optionHtml = (value, label) => {
+    const match = linksMatch(value, current) || (value === "" && !current);
+    return `<option value="${escapeAttr(value)}" ${match ? "selected" : ""}>${escapeHtml(label)}</option>`;
+  };
+
+  let html = `<select name="link" id="banner-link" size="12">`;
+  groups.forEach((group) => {
+    html += `<optgroup label="${escapeAttr(group.label)}">`;
+    group.options.forEach((o) => {
+      html += optionHtml(o.value, o.label);
+    });
+    html += `</optgroup>`;
+  });
+  html += `</select>`;
+  html += `<input type="text" name="link_custom" id="banner-link-custom" value="${!isKnown ? escapeAttr(current) : ""}" placeholder="https://… or /page" ${isKnown ? "hidden" : ""} />`;
+  html += `<p class="field-hint">Click a row to select it. Use <strong>Products — #products</strong> to open the products section.</p>`;
+  return html;
+}
+
+function resolveBannerLink(fd) {
+  const selected = String(fd.get("link") || "").trim();
+  if (selected === "__custom__") return String(fd.get("link_custom") || "").trim();
+  return selected;
+}
+
+function wireBannerLinkSelect() {
+  const sel = document.getElementById("banner-link");
+  const custom = document.getElementById("banner-link-custom");
+  if (!sel || !custom) return;
+  const toggle = () => {
+    custom.hidden = sel.value !== "__custom__";
+  };
+  sel.addEventListener("change", toggle);
+  toggle();
+}
+
+async function editHeroSlide(slide, page = "home") {
+  if (!state.products.length) {
+    try {
+      await loadProducts();
+    } catch {
+      /* keep empty product group */
+    }
+  }
+  const pageKey = bannerPageKey(page);
+  const meta = BANNER_PAGE_META[pageKey];
+  const list = state[meta.stateKey] || [];
+  const isNew = !slide;
+  openModal(
+    isNew ? `Add ${meta.place.replace(" only", "")} banner` : `Edit banner: ${slide?.title || slide?.id || ""}`,
+    `<div class="form-grid">
+      <p class="banner-place-note full">This image appears <strong>only on the ${meta.where}</strong>. It will not show on the ${meta.other} pages.</p>
+      <p class="field-hint full size-guide">Image size: <strong>1920 × 650 px</strong> (wide landscape). JPG / PNG / WebP / GIF, max 5 MB.</p>
+      <div class="image-preview full" id="banner-preview">No image</div>
+      ${field("Upload banner (1920 × 650 px)", `<input type="file" id="banner-file" accept="image/jpeg,image/png,image/webp,image/gif" />`, { full: true })}
+      ${field("Image URL", `<input name="image" value="${escapeAttr(slide?.imageStored || slide?.image || "")}" required placeholder="Upload above or paste image URL" />`, { full: true })}
+      ${field("Banner name (admin only)", `<input name="title" value="${escapeAttr(slide?.title || "")}" placeholder="e.g. Housing mangoes" />`)}
+      <div class="field field--full">
+        <span>Click opens (link)</span>
+        ${bannerLinkOptions(slide?.link)}
+      </div>
+      ${field("Alt text", `<input name="alt" value="${escapeAttr(slide?.alt || "")}" placeholder="Festival hampers for housing societies" />`)}
+      ${field("Sort order", `<input name="sortOrder" type="number" value="${slide?.sortOrder ?? list?.length ?? 0}" />`)}
+      ${isNew ? "" : `<input type="hidden" name="id" value="${escapeAttr(slide.id)}" />`}
+      <label class="checkbox-field full">
+        <input type="checkbox" name="active" ${slide?.active !== false ? "checked" : ""} />
+        <span>Show on the ${meta.where}</span>
+      </label>
+    </div>`,
+    async (fd) => {
+      await adminRequest(meta.api, {
+        method: "POST",
+        body: JSON.stringify({
+          id: fd.get("id") || undefined,
+          image: fd.get("image"),
+          title: fd.get("title"),
+          link: resolveBannerLink(fd),
+          alt: fd.get("alt"),
+          sortOrder: Number(fd.get("sortOrder")) || 0,
+          active: fd.get("active") === "on",
+        }),
+        ...authOpts(),
+      });
+      showToast(isNew ? "Banner added" : "Banner saved", "success");
+      await loadBanners(pageKey);
+    },
+    true
+  );
+  wireImageUpload(document.getElementById("modal-form"), "banner-preview", "banner-file", "image");
+  wireBannerLinkSelect();
+}
+
+async function loadGiftPackages() {
+  const data = await adminRequest("/gift-packages", authOpts());
+  state.giftPackages = data.packages || [];
+  const tbody = document.getElementById("packages-tbody");
+  if (!tbody) return;
+  if (!state.giftPackages.length) {
+    tbody.innerHTML = `<tr><td colspan="5">No gift packages yet. Click “Add package”.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.giftPackages
+    .map((p) => {
+      const feats = (p.features || []).slice(0, 2).join(" · ");
+      const extra = (p.features || []).length > 2 ? ` +${p.features.length - 2}` : "";
+      return `<tr>
+      <td><strong>${escapeHtml(p.name)}</strong>${p.featured ? ' <span class="badge badge--on">Popular</span>' : ""}<br><code>${escapeHtml(p.id)}</code></td>
+      <td>₹${Number(p.price || 0).toLocaleString("en-IN")}</td>
+      <td>${escapeHtml(feats)}${extra}</td>
+      <td><span class="badge ${p.active ? "badge--on" : "badge--off"}">${p.active ? "Live" : "Hidden"}</span></td>
+      <td>
+        <button type="button" class="btn btn--ghost btn--sm" data-edit-package="${escapeAttr(p.id)}">Edit</button>
+        <button type="button" class="btn btn--danger btn--sm" data-del-package="${escapeAttr(p.id)}">Delete</button>
+      </td>
+    </tr>`;
+    })
+    .join("");
+
+  tbody.querySelectorAll("[data-edit-package]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      editGiftPackage(state.giftPackages.find((x) => x.id === btn.dataset.editPackage));
+    });
+  });
+  tbody.querySelectorAll("[data-del-package]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Remove this gift package from Corporate Gifting?")) return;
+      await adminRequest(`/gift-packages/${encodeURIComponent(btn.dataset.delPackage)}`, {
+        method: "DELETE",
+        ...authOpts(),
+      });
+      showToast("Package removed", "success");
+      await loadGiftPackages();
+    });
+  });
+}
+
+function editGiftPackage(pkg) {
+  const isNew = !pkg;
+  const featuresText = (pkg?.features || []).join("\n");
+  openModal(
+    isNew ? "Add gift package" : `Edit: ${pkg.name}`,
+    `<div class="form-grid">
+      ${field(
+        "Package ID",
+        `<input name="id" value="${escapeAttr(pkg?.id || "")}" ${pkg ? "readonly" : ""} required placeholder="essential" />
+         <p class="field-hint">Lowercase letters and hyphens. Used in the quote form.</p>`
+      )}
+      ${field("Name", `<input name="name" value="${escapeAttr(pkg?.name || "")}" required placeholder="Essential Box" />`)}
+      ${field("Price (₹ per box)", `<input name="price" type="number" min="0" value="${pkg?.price ?? 1499}" required />`)}
+      ${field("Sort order", `<input name="sortOrder" type="number" value="${pkg?.sortOrder ?? state.giftPackages?.length ?? 0}" />`)}
+      <div class="full">
+        <label>Features (one per line)</label>
+        <textarea name="features" rows="7" required placeholder="4 premium mangoes (approx. 2 kg)">${escapeHtml(featuresText)}</textarea>
+      </div>
+      ${field("Linked product ID", `<input name="productId" value="${escapeAttr(pkg?.productId || "gift-box")}" placeholder="gift-box" />`)}
+      ${isNew ? "" : `<input type="hidden" name="id_locked" value="${escapeAttr(pkg.id)}" />`}
+      <label class="checkbox-field">
+        <input type="checkbox" name="featured" ${pkg?.featured ? "checked" : ""} />
+        <span>Most popular (highlighted on store)</span>
+      </label>
+      <label class="checkbox-field">
+        <input type="checkbox" name="active" ${pkg?.active !== false ? "checked" : ""} />
+        <span>Show on Corporate Gifting</span>
+      </label>
+    </div>`,
+    async (fd) => {
+      await adminRequest("/gift-packages", {
+        method: "POST",
+        body: JSON.stringify({
+          id: fd.get("id"),
+          name: fd.get("name"),
+          price: Number(fd.get("price")),
+          features: fd.get("features"),
+          featured: fd.get("featured") === "on",
+          productId: fd.get("productId"),
+          sortOrder: Number(fd.get("sortOrder")) || 0,
+          active: fd.get("active") === "on",
+        }),
+        ...authOpts(),
+      });
+      showToast(isNew ? "Package added" : "Package saved", "success");
+      await loadGiftPackages();
+    },
+    true
+  );
+}
+
+async function loadGiftAudiences() {
+  const data = await adminRequest("/gift-audiences", authOpts());
+  state.giftAudiences = data.audiences || [];
+  const track = document.getElementById("audiences-scroll");
+  if (!track) return;
+  if (!state.giftAudiences.length) {
+    track.innerHTML = `<p class="hero-slides-empty">No tiles yet. Add Apartments, Housing, Community, and Corporates — each photo shows above Featured Products.</p>`;
+    return;
+  }
+  track.innerHTML = state.giftAudiences
+    .map((s) => {
+      const img = resolveImageUrl(s.imageStored || s.image);
+      return `
+      <article class="hero-slide-card ${s.active === false ? "is-hidden" : ""}" data-id="${escapeAttr(s.id)}">
+        <button type="button" class="hero-slide-card__preview" data-edit-audience="${escapeAttr(s.id)}" aria-label="Edit ${escapeAttr(s.name || "audience")}">
+          <img src="${img}" alt="${escapeAttr(s.name || "Audience")}" />
+        </button>
+        <div class="hero-slide-card__body">
+          <strong>${escapeHtml(s.name || "Untitled")}${s.featured ? ' <span class="badge badge--on">Featured</span>' : ""}</strong>
+          <small>${escapeHtml(s.description || s.link || "")}</small>
+          <span class="badge ${s.active !== false ? "badge--on" : "badge--off"}">${s.active !== false ? "Live" : "Hidden"}</span>
+          <div class="hero-slide-card__actions">
+            <button type="button" class="btn btn--primary btn--sm" data-edit-audience="${escapeAttr(s.id)}">Edit</button>
+            <button type="button" class="btn btn--danger btn--sm" data-del-audience="${escapeAttr(s.id)}">Delete</button>
+          </div>
+        </div>
+      </article>`;
+    })
+    .join("");
+
+  track.querySelectorAll("[data-edit-audience]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      editGiftAudience(state.giftAudiences.find((x) => x.id === btn.dataset.editAudience) || null);
+    });
+  });
+  track.querySelectorAll("[data-del-audience]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Remove this tile from above Featured Products?")) return;
+      await adminRequest(`/gift-audiences/${encodeURIComponent(btn.dataset.delAudience)}`, {
+        method: "DELETE",
+        ...authOpts(),
+      });
+      showToast("Audience removed", "success");
+      await loadGiftAudiences();
+    });
+  });
+}
+
+const AUDIENCE_DEFAULT_LINKS = {
+  apartments: "/apartments-community",
+  community: "/apartments-community",
+  housing: "/housing",
+  corporates: "/corporate-gifting",
+};
+
+async function editGiftAudience(aud) {
+  const isNew = !aud;
+  const defaultLink = AUDIENCE_DEFAULT_LINKS[aud?.id] || "/apartments-community";
+  openModal(
+    isNew ? "Add audience tile" : `Edit tile: ${aud.name}`,
+    `<div class="form-grid">
+      <p class="toolbar__sub full">This photo is the tile above <strong>Featured Products</strong> (Apartments, Housing, Community, Corporates). Upload a new image to replace it on the store.</p>
+      <p class="field-hint full size-guide">Image size: <strong>1200 × 800 px</strong> (landscape). JPG / PNG / WebP / GIF, max 5 MB.</p>
+      <div class="image-preview full" id="audience-preview">No image</div>
+      ${field("Upload tile photo (1200 × 800 px)", `<input type="file" id="audience-file" accept="image/jpeg,image/png,image/webp,image/gif" />`, { full: true })}
+      ${field("Image URL", `<input name="image" value="${escapeAttr(aud?.imageStored || aud?.image || "")}" required placeholder="Upload above or paste image URL" />`, { full: true })}
+      ${field(
+        "ID",
+        `<input name="id" value="${escapeAttr(aud?.id || "")}" ${aud ? "readonly" : ""} required placeholder="apartments" />
+         <p class="field-hint">Lowercase letters and hyphens. Example: apartments, housing, community, corporates.</p>`
+      )}
+      ${field("Name", `<input name="name" value="${escapeAttr(aud?.name || "")}" required placeholder="Apartments" />`)}
+      ${field("Button label", `<input name="cta" value="${escapeAttr(aud?.cta || "Enquire now")}" placeholder="Plan apartment order" />`)}
+      <div class="full">
+        <label>Short description</label>
+        <textarea name="description" rows="3" required placeholder="Bulk mangoes for apartment complexes and RWAs.">${escapeHtml(aud?.description || "")}</textarea>
+      </div>
+      <div class="field field--full">
+        <span>Click opens (link)</span>
+        ${bannerLinkOptions(aud?.link || defaultLink)}
+      </div>
+      ${field("Sort order", `<input name="sortOrder" type="number" value="${aud?.sortOrder ?? state.giftAudiences?.length ?? 0}" />`)}
+      <label class="checkbox-field">
+        <input type="checkbox" name="featured" ${aud?.featured ? "checked" : ""} />
+        <span>Featured tile (yellow badge — use for Corporates)</span>
+      </label>
+      <label class="checkbox-field">
+        <input type="checkbox" name="active" ${aud?.active !== false ? "checked" : ""} />
+        <span>Show above Featured Products</span>
+      </label>
+    </div>`,
+    async (fd) => {
+      await adminRequest("/gift-audiences", {
+        method: "POST",
+        body: JSON.stringify({
+          id: fd.get("id"),
+          name: fd.get("name"),
+          description: fd.get("description"),
+          image: fd.get("image"),
+          link: resolveBannerLink(fd),
+          cta: fd.get("cta"),
+          featured: fd.get("featured") === "on",
+          sortOrder: Number(fd.get("sortOrder")) || 0,
+          active: fd.get("active") === "on",
+        }),
+        ...authOpts(),
+      });
+      showToast(isNew ? "Audience added" : "Audience saved", "success");
+      await loadGiftAudiences();
+    },
+    true
+  );
+  wireImageUpload(document.getElementById("modal-form"), "audience-preview", "audience-file", "image");
+  wireBannerLinkSelect();
+}
+
+const QUOTE_STATUS_LABELS = {
+  new: "New",
+  contacted: "Contacted",
+  closed: "Closed",
+};
+
+function quoteSourceLabel(source) {
+  if (source === "community") return "Community";
+  if (source === "housing") return "Housing";
+  if (source === "corporate") return "Corporate";
+  return "Apartments";
+}
+
+async function loadQuotes() {
+  const tbody = document.getElementById("quotes-tbody");
+  if (!tbody) return;
+  tbody.innerHTML = `<tr><td colspan="7">Loading…</td></tr>`;
+  try {
+    const data = await adminRequest("/quotes", authOpts());
+    const quotes = data.quotes || [];
+    state.quotes = quotes;
+    if (!quotes.length) {
+      tbody.innerHTML = `<tr><td colspan="7">No quote requests yet. Apartment &amp; community form submissions appear here.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = quotes
+      .map((q) => {
+        const status = q.status || "new";
+        const badge =
+          status === "closed" ? "badge--off" : status === "contacted" ? "badge--on" : "badge--place";
+        return `<tr>
+          <td><code>${escapeHtml(q.id)}</code></td>
+          <td>${escapeHtml(quoteSourceLabel(q.source))}</td>
+          <td>${escapeHtml(q.organization || "—")}</td>
+          <td>${escapeHtml(q.contactName || "—")}<br><small>${escapeHtml(q.phone || "")}</small></td>
+          <td>${q.quantity != null ? escapeHtml(String(q.quantity)) : "—"}</td>
+          <td><span class="badge ${badge}">${escapeHtml(QUOTE_STATUS_LABELS[status] || status)}</span></td>
+          <td><button type="button" class="btn btn--primary btn--sm" data-view-quote="${escapeAttr(q.id)}">View</button></td>
+        </tr>`;
+      })
+      .join("");
+    tbody.querySelectorAll("[data-view-quote]").forEach((btn) => {
+      btn.addEventListener("click", () => viewQuote(btn.dataset.viewQuote));
+    });
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="7">${escapeHtml(err.message || "Could not load quotes")}</td></tr>`;
+  }
+}
+
+function viewQuote(id) {
+  const q = (state.quotes || []).find((x) => x.id === id);
+  if (!q) return;
+  const statusOpts = Object.entries(QUOTE_STATUS_LABELS)
+    .map(
+      ([value, label]) =>
+        `<option value="${value}" ${q.status === value ? "selected" : ""}>${label}</option>`
+    )
+    .join("");
+  openModal(
+    `Quote ${q.id}`,
+    `<div class="form-grid">
+      <p class="toolbar__sub full">${escapeHtml(quoteSourceLabel(q.source))} · ${new Date(q.createdAt).toLocaleString("en-IN")}</p>
+      ${field("Society / group", `<input value="${escapeAttr(q.organization || "")}" readonly />`)}
+      ${field("Contact", `<input value="${escapeAttr(q.contactName || "")}" readonly />`)}
+      ${field("Phone", `<input value="${escapeAttr(q.phone || "")}" readonly />`)}
+      ${field("Email", `<input value="${escapeAttr(q.email || "")}" readonly />`)}
+      ${field("City", `<input value="${escapeAttr(q.city || "—")}" readonly />`)}
+      ${field("Quantity", `<input value="${escapeAttr(q.quantity != null ? String(q.quantity) : "—")}" readonly />`)}
+      ${q.occasion ? field("Occasion", `<input value="${escapeAttr(q.occasion)}" readonly />`) : ""}
+      ${q.packageId ? field("Package", `<input value="${escapeAttr(q.packageId)}" readonly />`) : ""}
+      <div class="full">
+        <label>Notes</label>
+        <textarea rows="4" readonly>${escapeHtml(q.notes || "")}</textarea>
+      </div>
+      ${field("Status", `<select name="status">${statusOpts}</select>`)}
+    </div>`,
+    async (fd) => {
+      await adminRequest(`/quotes/${encodeURIComponent(q.id)}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: fd.get("status") }),
+        ...authOpts(),
+      });
+      showToast("Quote status updated", "success");
+      await loadQuotes();
+    },
+    true
+  );
 }
 
 const ORDER_STATUS_LABELS = {
@@ -2003,6 +2628,12 @@ async function hydrateAdminData(opts = {}) {
     safeLoad("products", loadProducts),
     safeLoad("coupons", loadCoupons),
     safeLoad("locations", loadLocations),
+    safeLoad("banners", loadHeroSlides),
+    safeLoad("corp-banners", loadCorpBanners),
+    safeLoad("housing-banners", loadHousingBanners),
+    safeLoad("apartments-banners", loadApartmentsBanners),
+    safeLoad("audiences", loadGiftAudiences),
+    safeLoad("packages", loadGiftPackages),
   ]);
 
   if (opts.waitForAll) {
@@ -2144,7 +2775,42 @@ function bindAdminEvents() {
   document.getElementById("btn-add-product")?.addEventListener("click", () => editProduct(""));
   document.getElementById("btn-add-coupon")?.addEventListener("click", () => editCoupon(null));
   document.getElementById("btn-add-location")?.addEventListener("click", () => editLocation(null));
+  document.getElementById("btn-add-banner")?.addEventListener("click", () => editHeroSlide(null, "home"));
+  document.getElementById("btn-add-corp-banner")?.addEventListener("click", () => editHeroSlide(null, "corporate"));
+  document.getElementById("btn-add-housing-banner")?.addEventListener("click", () => editHeroSlide(null, "housing"));
+  document.getElementById("btn-add-apartments-banner")?.addEventListener("click", () => editHeroSlide(null, "apartments"));
+  document.getElementById("btn-add-audience")?.addEventListener("click", () => editGiftAudience(null));
+  document.getElementById("btn-add-package")?.addEventListener("click", () => editGiftPackage(null));
   document.getElementById("btn-refresh-orders")?.addEventListener("click", () => loadOrders());
+  document.getElementById("btn-refresh-quotes")?.addEventListener("click", () => loadQuotes());
+
+  document.querySelectorAll("[data-page-copy]").forEach((form) => {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = form.dataset.pageCopy;
+      const fd = new FormData(form);
+      try {
+        await adminRequest(`/page-heroes/${encodeURIComponent(id)}`, {
+          method: "PUT",
+          body: JSON.stringify({
+            pill: fd.get("pill"),
+            title: fd.get("title"),
+            description: fd.get("description"),
+            ctaLabel: fd.get("ctaLabel"),
+            ctaLink: fd.get("ctaLink"),
+            cta2Label: fd.get("cta2Label") || "",
+            cta2Link: fd.get("cta2Link") || "",
+            shopTitle: fd.get("shopTitle"),
+            shopSubtitle: fd.get("shopSubtitle"),
+          }),
+          ...authOpts(),
+        });
+        showToast("Page copy saved", "success");
+      } catch (err) {
+        showToast(err.message || "Could not save copy", "error");
+      }
+    });
+  });
 
   const settingsForm = document.getElementById("settings-form");
   if (settingsForm) {

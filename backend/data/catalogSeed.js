@@ -200,4 +200,241 @@ const SEED_SETTINGS = {
   top_banner: 'Fresh From Our Village To Your Home | Free Delivery on Orders Above ₹1999',
 };
 
-module.exports = { SEED_PRODUCTS, SEED_LOCATIONS, SEED_COUPONS, SEED_SETTINGS };
+const SEED_HERO_SLIDES = [
+  {
+    id: 'hero-crate',
+    image: `${ASSETS}/hero-mango.jpg`,
+    title: 'Farm-fresh crates',
+    link: '#products',
+    alt: 'Fresh ripe mangoes in a wooden crate',
+    page: 'home',
+    sort_order: 0,
+  },
+  {
+    id: 'hero-bunch',
+    image: `${ASSETS}/mango-bunch.jpg`,
+    title: 'Handpicked from farms',
+    link: '#products',
+    alt: 'Bunch of ripe mangoes',
+    page: 'home',
+    sort_order: 1,
+  },
+  {
+    id: 'hero-sliced',
+    image: `${ASSETS}/mango-sliced.jpg`,
+    title: 'Peak ripeness',
+    link: '#products',
+    alt: 'Sliced mango showing golden flesh',
+    page: 'home',
+    sort_order: 2,
+  },
+  {
+    id: 'hero-gift',
+    image: `${ASSETS}/gifting-banner.jpg`,
+    title: 'Gift boxes',
+    link: '/corporate-gifting',
+    alt: 'Premium mango gift boxes',
+    page: 'home',
+    sort_order: 3,
+  },
+];
+
+const SEED_CORP_SLIDES = [
+  {
+    id: 'corp-festival',
+    image: `${ASSETS}/gifting-banner.jpg`,
+    title: 'Festival gifting',
+    link: '/corporate-gifting#packages',
+    alt: 'Festival mango gift boxes',
+    page: 'corporate',
+    sort_order: 0,
+  },
+  {
+    id: 'corp-giftbox',
+    image: `${ASSETS}/gift-box.jpg`,
+    title: 'Premium gift boxes',
+    link: '/corporate-gifting#packages',
+    alt: 'Premium mango gift box with ribbon',
+    page: 'corporate',
+    sort_order: 1,
+  },
+  {
+    id: 'corp-clients',
+    image: `${ASSETS}/mango-crate.jpg`,
+    title: 'Client hampers',
+    link: '/corporate-gifting#quote',
+    alt: 'Farm-fresh mango crates for corporate gifting',
+    page: 'corporate',
+    sort_order: 2,
+  },
+];
+
+const SEED_HOUSING_SLIDES = [
+  {
+    id: 'housing-hero',
+    image: `${ASSETS}/hero-mango.jpg`,
+    title: 'Mangoes for housing communities',
+    link: '/housing#shop-products',
+    alt: 'Festival hampers and everyday crates for housing societies — pick a variety below, same products as our main shop.',
+    page: 'housing',
+    sort_order: 0,
+  },
+];
+
+const SEED_APARTMENTS_SLIDES = [
+  {
+    id: 'apt-hero',
+    image: `${ASSETS}/mango-crate.jpg`,
+    title: 'Bulk mangoes for RWAs, apartments, and neighbourhood groups',
+    link: '/apartments-community#quote',
+    alt: 'One order, door-to-door delivery for apartment complexes and community events.',
+    page: 'apartments',
+    sort_order: 0,
+  },
+];
+
+const SEED_PAGE_HEROES = [
+  {
+    id: 'housing',
+    pill: 'Housing societies',
+    title: 'Mangoes for housing communities',
+    description:
+      'Festival hampers and everyday crates for housing societies — pick a variety below, same products as our main shop.',
+    cta_label: 'Shop mangoes',
+    cta_link: '#shop-products',
+    shop_title: 'Shop mangoes',
+    shop_subtitle: "Hand-selected varieties from India's finest mango regions",
+  },
+  {
+    id: 'apartments',
+    pill: 'Apartments & community',
+    title: 'Bulk mangoes for RWAs, apartments, and neighbourhood groups',
+    description:
+      'One order, door-to-door delivery for apartment complexes and community events. Request a bulk quote below.',
+    cta_label: 'Request bulk quote',
+    cta_link: '#quote',
+    cta2_label: '',
+    cta2_link: '',
+    shop_title: '',
+    shop_subtitle: '',
+  },
+  {
+    id: 'corporate',
+    pill: 'Corporate gifting',
+    title: 'Client, employee, and partner mango gifts with custom branding',
+    description:
+      'One order for your whole company — curated gift boxes, volume pricing, and a dedicated quote that reaches our team in the admin panel.',
+    cta_label: 'View gift packages',
+    cta_link: '#packages',
+    cta2_label: 'Request a quote',
+    cta2_link: '#quote',
+    shop_title: '',
+    shop_subtitle: '',
+  },
+];
+
+const SEED_GIFT_PACKAGES = [
+  {
+    id: 'essential',
+    name: 'Essential Box',
+    price: 1499,
+    features: [
+      '4 premium mangoes (approx. 2 kg)',
+      'Elegant gift packaging',
+      'Greeting card included',
+      'Pan-India delivery',
+    ],
+    featured: false,
+    product_id: 'gift-box',
+    sort_order: 0,
+  },
+  {
+    id: 'premium',
+    name: 'Premium Box',
+    price: 2499,
+    features: [
+      '6 handpicked premium mangoes (5 kg)',
+      'Luxury gift box with ribbon',
+      'Custom branding option',
+      'Greeting card & message',
+      'Express delivery',
+      'Freshness guarantee',
+    ],
+    featured: true,
+    product_id: 'gift-box',
+    sort_order: 1,
+  },
+  {
+    id: 'deluxe',
+    name: 'Deluxe Hamper',
+    price: 3999,
+    features: [
+      '10 premium mangoes (10 kg)',
+      'Premium wooden hamper',
+      'Full custom branding',
+      'Personalized message cards',
+      'Priority express delivery',
+      'Dedicated account support',
+    ],
+    featured: false,
+    product_id: 'gift-box',
+    sort_order: 2,
+  },
+];
+
+const SEED_GIFT_AUDIENCES = [
+  {
+    id: 'apartments',
+    name: 'Apartments',
+    description: 'Bulk mangoes for apartment complexes and RWAs — one order, door-to-door delivery.',
+    image: `${ASSETS}/mango-crate.jpg`,
+    link: '/apartments-community',
+    cta: 'Plan apartment order',
+    featured: false,
+    sort_order: 0,
+  },
+  {
+    id: 'housing',
+    name: 'Housing',
+    description: 'Festival hampers and society-day gifts for housing communities, with volume pricing.',
+    image: `${ASSETS}/hero-mango.jpg`,
+    link: '/housing',
+    cta: 'Order for society',
+    featured: false,
+    sort_order: 1,
+  },
+  {
+    id: 'community',
+    name: 'Community',
+    description: 'Clubs, resident groups, and neighbourhood events — shared orders made simple.',
+    image: `${ASSETS}/farmers.jpg`,
+    link: '/apartments-community',
+    cta: 'Gift your community',
+    featured: false,
+    sort_order: 2,
+  },
+  {
+    id: 'corporates',
+    name: 'Corporates',
+    description: 'Client, employee, and partner gifting with custom branding and dedicated support.',
+    image: `${ASSETS}/gift-box.jpg`,
+    link: '/corporate-gifting',
+    cta: 'View corporate boxes',
+    featured: true,
+    sort_order: 3,
+  },
+];
+
+module.exports = {
+  SEED_PRODUCTS,
+  SEED_LOCATIONS,
+  SEED_COUPONS,
+  SEED_SETTINGS,
+  SEED_HERO_SLIDES,
+  SEED_CORP_SLIDES,
+  SEED_HOUSING_SLIDES,
+  SEED_APARTMENTS_SLIDES,
+  SEED_PAGE_HEROES,
+  SEED_GIFT_PACKAGES,
+  SEED_GIFT_AUDIENCES,
+};

@@ -348,10 +348,6 @@
 }
 
 @media (max-width: 768px) {
-  .auth-user {
-    display: none;
-  }
-
   .auth-card {
     max-width: 100%;
     padding: 1.35rem 1.25rem 1.2rem;

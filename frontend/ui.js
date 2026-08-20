@@ -254,6 +254,43 @@ function formatOrderDisplayId(orderId) {
   return id;
 }
 
+function escapeAdText(s) {
+  return String(s ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function renderAdBanner(el, text) {
+  if (!el) return;
+  const raw = String(text || el.textContent || "").trim();
+  if (!raw) return;
+
+  const items = raw
+    .split("|")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const messages = items.length ? items : [raw];
+  const group = messages
+    .map((msg) => `<span class="top-banner__item">${escapeAdText(msg)}</span>`)
+    .join('<span class="top-banner__sep" aria-hidden="true">●</span>');
+
+  el.setAttribute("role", "marquee");
+  el.setAttribute("aria-label", messages.join(". "));
+  el.innerHTML = `
+    <div class="top-banner__track">
+      <div class="top-banner__group">${group}</div>
+      <div class="top-banner__group" aria-hidden="true">${group}</div>
+    </div>`;
+}
+
+function initAdBanners() {
+  document.querySelectorAll(".top-banner").forEach((el) => {
+    const text = window.MANGO_SETTINGS?.topBanner || el.textContent;
+    renderAdBanner(el, text);
+  });
+}
+
 function initSharedUI() {
   initReducedMotion();
   initMobileNav();
@@ -262,6 +299,7 @@ function initSharedUI() {
   initSmoothScroll();
   initWhatsAppLinks();
   initBookingSteps();
+  initAdBanners();
   if (typeof updateAuthHeader === "function") updateAuthHeader();
   if (typeof updateCartBadge === "function") updateCartBadge();
   if (document.querySelector("main section[id]")) initActiveNav();

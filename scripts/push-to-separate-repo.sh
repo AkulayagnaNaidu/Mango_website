@@ -20,11 +20,7 @@ if [[ "$APP" != "frontend" && "$APP" != "admin" && "$APP" != "backend" ]]; then
 fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-if [[ "$APP" == "admin" ]]; then
-  SRC="$ROOT/frontend/admin"
-else
-  SRC="$ROOT/$APP"
-fi
+SRC="$ROOT/$APP"
 
 if [[ ! -d "$SRC" ]]; then
   echo "Missing folder: $SRC" >&2

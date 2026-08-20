@@ -125,7 +125,11 @@ async function loadMyOrders() {
       : getCurrentUser();
 
   if (!user?.id) {
-    throw new Error("Please log in to view your orders.");
+    const localOnly =
+      typeof getLocalOrders === "function" ? getLocalOrders() : [];
+    if (!localOnly.length) {
+      throw new Error("Please log in to view your orders.");
+    }
   }
 
   if (typeof syncAccountOrders === "function") {
@@ -144,8 +148,27 @@ async function loadMyOrders() {
   const params = new URLSearchParams(window.location.search);
   const highlightId = params.get("order");
 
-  const data = await apiGetUserOrders(user.id);
-  let orders = mergeOrders(data.orders, []);
+  let apiOrders = [];
+  if (typeof apiGetUserOrders === "function" && (user?.id || user?.phone || user?.email || user?.mobile_number)) {
+    try {
+      const data = await apiGetUserOrders(
+        user?.id,
+        user?.phone || user?.mobile_number,
+        user?.email
+      );
+      apiOrders = data.orders || [];
+    } catch (err) {
+      console.warn("Could not load server orders:", err.message || err);
+    }
+  }
+
+  const localOrders =
+    typeof getLocalOrdersForUser === "function"
+      ? getLocalOrdersForUser(user)
+      : typeof getLocalOrders === "function"
+        ? getLocalOrders()
+        : [];
+  let orders = mergeOrders(apiOrders, localOrders);
 
   const lastSession = orderFromLastSession();
   if (lastSession) {
@@ -200,7 +223,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   updateCartBadge();
   if (typeof updateAuthHeader === "function") updateAuthHeader();
 
-  if (!isLoggedIn()) {
+  if (!isLoggedIn() && !(typeof getLocalOrders === "function" && getLocalOrders().length)) {
     const dest =
       (typeof STORE_ROUTES !== "undefined" ? STORE_ROUTES.myOrders : "/my-orders") +
       window.location.search;
@@ -213,7 +236,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   const user = typeof refreshSessionFromServer === "function" ? await refreshSessionFromServer() : getCurrentUser();
-  if (!user) {
+  if (!user && !(typeof getLocalOrders === "function" && getLocalOrders().length)) {
     const dest = typeof STORE_ROUTES !== "undefined" ? STORE_ROUTES.myOrders : "/my-orders";
     window.location.href =
       typeof authPageUrl === "function"

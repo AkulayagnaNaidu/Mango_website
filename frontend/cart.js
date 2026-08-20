@@ -182,11 +182,6 @@ function initCheckout() {
       showToast("Your cart is empty — add some mangoes first!", "error");
       return;
     }
-    if (!isLoggedIn()) {
-      showToast("Please log in to continue to checkout", "info", 3500);
-      goToLoginForCheckout();
-      return;
-    }
     window.location.href =
       typeof STORE_ROUTES !== "undefined" ? STORE_ROUTES.checkout : "/checkout";
   });
