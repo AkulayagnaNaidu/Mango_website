@@ -241,7 +241,7 @@ function initQuoteForm() {
 }
 
 function initCorpWhatsApp() {
-  const phone = "919876543210";
+  const phone = "918328418521";
   document.querySelectorAll("[data-whatsapp-msg]").forEach((el) => {
     const msg = el.getAttribute("data-whatsapp-msg") || "Hi Village Mangoes!";
     el.href = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;

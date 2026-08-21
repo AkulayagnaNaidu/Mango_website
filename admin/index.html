@@ -6,7 +6,7 @@
   <title>Village Mangoes — Admin</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css?v=5" />
+  <link rel="stylesheet" href="admin.css?v=7" />
   <link rel="stylesheet" href="auth-login.css?v=1" />
   <link rel="icon" href="village-mangoes-logo.png" type="image/png" />
 </head>
@@ -148,7 +148,7 @@
           <h3 class="section-label">Quick actions</h3>
           <div class="quick-actions" id="quick-actions">
             <button type="button" class="quick-card" data-goto="products">
-              <span>📦</span><strong>Products</strong><small>Images 1000 × 1000 px</small>
+              <span>📦</span><strong>Products</strong><small>Images 800 × 800 px</small>
             </button>
             <button type="button" class="quick-card" data-goto="coupons">
               <span>🏷️</span><strong>Coupons</strong><small>Discount codes</small>
@@ -186,7 +186,7 @@
             <div>
               <h2>Products &amp; rates</h2>
               <p class="toolbar__sub">Update prices, images, weights, and descriptions.</p>
-              <p class="toolbar__sub size-guide">Product image size: <strong>1000 × 1000 px</strong> (square). Gallery thumbnails: <strong>800 × 800 px</strong>. JPG / PNG / WebP, max 5 MB each.</p>
+              <p class="toolbar__sub size-guide">Product image size: <strong>800 × 800 px</strong> (square). Gallery thumbnails use the same size. JPG / PNG / WebP, max 5 MB each.</p>
             </div>
             <button type="button" class="btn btn--primary" id="btn-add-product">+ Add product</button>
           </div>
@@ -384,13 +384,42 @@
           <div class="toolbar">
             <div>
               <h2>Orders</h2>
-              <p class="toolbar__sub">Click an order to view details and update delivery status.</p>
+              <p class="toolbar__sub">Group and filter by location, variety, or status. Click a row for full details.</p>
             </div>
             <button type="button" class="btn btn--ghost btn--sm" id="btn-refresh-orders">Refresh</button>
           </div>
+          <div class="orders-overview" id="orders-overview"></div>
+          <div class="orders-filters" id="orders-filters" hidden>
+            <label class="orders-filters__field">
+              <span>Group by</span>
+              <select id="orders-group-by">
+                <option value="location">Location</option>
+                <option value="variety">Variety</option>
+                <option value="status">Status</option>
+              </select>
+            </label>
+            <label class="orders-filters__field">
+              <span>Location</span>
+              <select id="orders-filter-location">
+                <option value="">All locations</option>
+              </select>
+            </label>
+            <label class="orders-filters__field">
+              <span>Variety</span>
+              <select id="orders-filter-variety">
+                <option value="">All varieties</option>
+              </select>
+            </label>
+            <label class="orders-filters__field">
+              <span>Status</span>
+              <select id="orders-filter-status">
+                <option value="">All statuses</option>
+              </select>
+            </label>
+            <p class="orders-filters__count" id="orders-filter-count"></p>
+          </div>
           <div class="orders-layout">
             <div class="orders-list" id="orders-list"></div>
-            <p class="orders-list__hint" id="orders-list-hint">Click any order card to open full details →</p>
           </div>
         </section>
 
@@ -459,6 +488,6 @@
   <script src="https://cdn.jsdelivr.net/npm/axios@1.7.9/dist/axios.min.js" crossorigin="anonymous"></script>
   <script src="config.js"></script>
   <script src="http.js"></script>
-  <script src="admin.js?v=52"></script>
+  <script src="admin.js?v=55"></script>
 </body>
 </html>

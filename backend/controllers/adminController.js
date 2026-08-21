@@ -745,7 +745,7 @@ const ORDER_STATUSES = [
 
 exports.listOrders = async (req, res) => {
   try {
-    const limit = Math.min(Number(req.query.limit) || 50, 100);
+    const limit = Math.min(Number(req.query.limit) || 200, 500);
     const orders = await prisma.order.findMany({
       orderBy: { created_at: 'desc' },
       take: limit,

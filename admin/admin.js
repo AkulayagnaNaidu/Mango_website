@@ -999,13 +999,23 @@ async function loadDashboard(sessionToken) {
   const statsEl = document.getElementById("dashboard-stats");
   if (statsEl) {
     statsEl.innerHTML = `
-    <div class="stat-card stat-card--highlight"><strong>${s.todayOrderCount ?? 0}</strong><span>Today's bookings</span></div>
+    <button type="button" class="stat-card stat-card--link stat-card--highlight" data-goto="orders">
+      <strong>${s.todayOrderCount ?? 0}</strong><span>Today's bookings</span>
+    </button>
     <div class="stat-card stat-card--highlight"><strong>${s.todayRevenueFormatted ?? "₹0"}</strong><span>Today's revenue</span></div>
-    <div class="stat-card"><strong>${s.orderCount ?? 0}</strong><span>Total orders</span></div>
+    <button type="button" class="stat-card stat-card--link" data-goto="orders">
+      <strong>${s.orderCount ?? 0}</strong><span>Orders</span>
+    </button>
     <div class="stat-card"><strong>${s.totalRevenueFormatted ?? "₹0"}</strong><span>Total earnings</span></div>
-    <div class="stat-card"><strong>${s.pendingOrderCount ?? 0}</strong><span>Pending / active</span></div>
-    <div class="stat-card"><strong>${s.newQuoteCount ?? 0}</strong><span>New quote requests</span></div>
-    <div class="stat-card"><strong>${s.productCount ?? 0}</strong><span>Products in catalog</span></div>`;
+    <button type="button" class="stat-card stat-card--link" data-goto="orders">
+      <strong>${s.pendingOrderCount ?? 0}</strong><span>Pending / active</span>
+    </button>
+    <button type="button" class="stat-card stat-card--link" data-goto="quotes">
+      <strong>${s.newQuoteCount ?? 0}</strong><span>New quote requests</span>
+    </button>
+    <button type="button" class="stat-card stat-card--link" data-goto="products">
+      <strong>${s.productCount ?? 0}</strong><span>Products in catalog</span>
+    </button>`;
   }
   const freeShip = document.getElementById("set-free-shipping");
   const shipFee = document.getElementById("set-shipping-fee");
@@ -1112,13 +1122,13 @@ function editProduct(id) {
       )}
       ${field("Sort order", `<input name="sortOrder" type="number" value="${p.sortOrder ?? 0}" />`)}
 
-      <div class="full image-field">
-        <div class="image-preview" id="img-preview-main">…</div>
+      <div class="full image-field image-field--product">
+        <div class="image-preview image-preview--product" id="img-preview-main">…</div>
         <div>
           <label>Main product image</label>
           <input name="image" id="product-image-url" value="${escapeAttr(storedImage)}" required placeholder="Paste URL or upload below" />
-          <p class="field-hint">Image size: <strong>1000 × 1000 px</strong> (square). JPG / PNG / WebP, max 5 MB.</p>
-          <label>Upload image (1000 × 1000 px)</label>
+          <p class="field-hint size-guide">Image size: <strong>800 × 800 px</strong> (square). Same size as homepage and Housing product photos. JPG / PNG / WebP, max 5 MB.</p>
+          <label>Upload image (800 × 800 px)</label>
           <input type="file" id="product-image-file" accept="image/jpeg,image/png,image/webp" />
         </div>
       </div>
@@ -2293,16 +2303,373 @@ function printOrderInvoice(order) {
 let cachedOrders = [];
 let cachedOrderStatuses = [];
 let selectedOrderId = null;
+let ordersFilter = { location: "", status: "", variety: "", groupBy: "location" };
+let ordersFiltersBound = false;
+
+function getOrderLocation(order) {
+  const ship = order?.shipping || {};
+  const city = String(ship.deliveryLocation || ship.city || "").trim();
+  const state = String(ship.state || "").trim();
+  if (city && state && !city.toLowerCase().includes(state.toLowerCase())) {
+    return `${city}, ${state}`;
+  }
+  return city || state || String(ship.pincode || "").trim() || "Unknown location";
+}
+
+function formatOrderDateTime(value) {
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  return d.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function getOrderItemLines(items) {
+  return (Array.isArray(items) ? items : []).map((item) => {
+    const qty = Number(item.quantity) || 1;
+    const weight = item.weight || item.weightLabel || "—";
+    const unitPrice = Number(item.unitPrice ?? item.unit_price) || 0;
+    return {
+      name: item.name || item.productId || "Mango",
+      qty,
+      weight,
+      unitPrice,
+      lineTotal: unitPrice * qty,
+    };
+  });
+}
+
+function formatVarietiesCell(lines) {
+  if (!lines.length) return "—";
+  return lines
+    .map(
+      (line) =>
+        `${escapeHtml(line.name)} · ${escapeHtml(line.weight)} × ${line.qty} @ ${formatRupees(line.unitPrice)}`
+    )
+    .join("<br>");
+}
+
+function formatQtyCell(lines) {
+  if (!lines.length) return "—";
+  return lines.map((line) => `${line.qty}`).join("<br>");
+}
+
+function formatRateCell(lines) {
+  if (!lines.length) return "—";
+  return lines.map((line) => formatRupees(line.unitPrice)).join("<br>");
+}
+
+function uniqueVarieties(orders) {
+  const names = new Set();
+  orders.forEach((order) => {
+    getOrderItemLines(order.items).forEach((line) => names.add(line.name));
+  });
+  return [...names].sort((a, b) => a.localeCompare(b));
+}
+
+function isPendingStatus(status) {
+  return ["pending", "cod_pending", "created", "paid", "confirmed", "packed", "out_for_delivery"].includes(
+    String(status || "")
+  );
+}
+
+function renderOrdersOverview(orders) {
+  const el = document.getElementById("orders-overview");
+  if (!el) return;
+  const list = Array.isArray(orders) ? orders : [];
+  const live = list.filter((o) => o.status !== "cancelled");
+  const pending = list.filter((o) => isPendingStatus(o.status));
+  const boxes = live.reduce((sum, o) => sum + summarizeOrderItems(o.items).totalBoxes, 0);
+  const revenuePaise = live.reduce((sum, o) => sum + (Number(o.amountPaise) || 0), 0);
+  const locations = new Set(list.map(getOrderLocation));
+  const varieties = uniqueVarieties(live);
+
+  el.innerHTML = `
+    <div class="orders-overview__card"><strong>${list.length}</strong><span>Total orders</span></div>
+    <div class="orders-overview__card"><strong>${pending.length}</strong><span>Pending / active</span></div>
+    <div class="orders-overview__card"><strong>${boxes}</strong><span>Boxes ordered</span></div>
+    <div class="orders-overview__card"><strong>${varieties.length}</strong><span>Varieties</span></div>
+    <div class="orders-overview__card"><strong>${locations.size}</strong><span>Locations</span></div>
+    <div class="orders-overview__card"><strong>${formatRupees(Math.round(revenuePaise / 100))}</strong><span>Order value</span></div>`;
+}
+
+function sortLabel(a, b, unknown = "") {
+  if (unknown && a === unknown) return 1;
+  if (unknown && b === unknown) return -1;
+  return String(a).localeCompare(String(b), "en", { sensitivity: "base" });
+}
+
+function orderHasVariety(order, variety) {
+  if (!variety) return true;
+  return getOrderItemLines(order.items).some((line) => line.name === variety);
+}
+
+function getFilteredOrders() {
+  return cachedOrders.filter((order) => {
+    if (ordersFilter.location && getOrderLocation(order) !== ordersFilter.location) return false;
+    if (ordersFilter.status && order.status !== ordersFilter.status) return false;
+    if (ordersFilter.variety && !orderHasVariety(order, ordersFilter.variety)) return false;
+    return true;
+  });
+}
+
+function fillSelect(sel, current, optionsHtml) {
+  if (!sel) return "";
+  sel.innerHTML = optionsHtml;
+  const values = [...sel.options].map((o) => o.value);
+  sel.value = values.includes(current) ? current : "";
+  return sel.value;
+}
+
+function populateOrderFilters(orders) {
+  const locSel = document.getElementById("orders-filter-location");
+  const statusSel = document.getElementById("orders-filter-status");
+  const varietySel = document.getElementById("orders-filter-variety");
+  const groupSel = document.getElementById("orders-group-by");
+  const wrap = document.getElementById("orders-filters");
+  if (wrap) wrap.hidden = !orders.length;
+  if (groupSel) {
+    groupSel.value = ["location", "variety", "status"].includes(ordersFilter.groupBy)
+      ? ordersFilter.groupBy
+      : "location";
+    ordersFilter.groupBy = groupSel.value;
+  }
+
+  const locations = [...new Set(orders.map(getOrderLocation))].sort((a, b) =>
+    sortLabel(a, b, "Unknown location")
+  );
+  ordersFilter.location = fillSelect(
+    locSel,
+    ordersFilter.location,
+    `<option value="">All locations</option>` +
+      locations.map((loc) => `<option value="${escapeAttr(loc)}">${escapeHtml(loc)}</option>`).join("")
+  );
+
+  const varieties = uniqueVarieties(orders);
+  ordersFilter.variety = fillSelect(
+    varietySel,
+    ordersFilter.variety,
+    `<option value="">All varieties</option>` +
+      varieties.map((name) => `<option value="${escapeAttr(name)}">${escapeHtml(name)}</option>`).join("")
+  );
+
+  const statuses = (cachedOrderStatuses.length ? cachedOrderStatuses : Object.keys(ORDER_STATUS_LABELS))
+    .slice()
+    .sort((a, b) => sortLabel(formatOrderStatus(a), formatOrderStatus(b)));
+  ordersFilter.status = fillSelect(
+    statusSel,
+    ordersFilter.status,
+    `<option value="">All statuses</option>` +
+      statuses
+        .map((s) => `<option value="${escapeAttr(s)}">${escapeHtml(formatOrderStatus(s))}</option>`)
+        .join("")
+  );
+}
+
+function bindOrderFilters() {
+  if (ordersFiltersBound) return;
+  ordersFiltersBound = true;
+  document.getElementById("orders-filter-location")?.addEventListener("change", (e) => {
+    ordersFilter.location = e.target.value;
+    renderOrdersBoard();
+  });
+  document.getElementById("orders-filter-variety")?.addEventListener("change", (e) => {
+    ordersFilter.variety = e.target.value;
+    renderOrdersBoard();
+  });
+  document.getElementById("orders-filter-status")?.addEventListener("change", (e) => {
+    ordersFilter.status = e.target.value;
+    renderOrdersBoard();
+  });
+  document.getElementById("orders-group-by")?.addEventListener("change", (e) => {
+    ordersFilter.groupBy = e.target.value || "location";
+    renderOrdersBoard();
+  });
+}
+
+function groupOrders(orders, groupBy) {
+  const groups = new Map();
+  if (groupBy === "variety") {
+    orders.forEach((order) => {
+      const names = [...new Set(getOrderItemLines(order.items).map((line) => line.name))];
+      const keys = names.length ? names : ["Unknown variety"];
+      keys.forEach((key) => {
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(order);
+      });
+    });
+  } else {
+    orders.forEach((order) => {
+      const key =
+        groupBy === "status" ? formatOrderStatus(order.status) : getOrderLocation(order);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(order);
+    });
+  }
+  const unknown =
+    groupBy === "location" ? "Unknown location" : groupBy === "variety" ? "Unknown variety" : "";
+  return [...groups.entries()].sort((a, b) => sortLabel(a[0], b[0], unknown));
+}
+
+function bindOrderRowEvents(root) {
+  root.querySelectorAll("[data-order-id]").forEach((row) => {
+    row.addEventListener("click", () => openOrderDetail(row.dataset.orderId));
+    row.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openOrderDetail(row.dataset.orderId);
+      }
+    });
+  });
+}
+
+function renderOrdersBoard() {
+  const listEl = document.getElementById("orders-list");
+  const countEl = document.getElementById("orders-filter-count");
+  if (!listEl) return;
+  const filtered = getFilteredOrders();
+  if (countEl) {
+    countEl.textContent =
+      filtered.length === cachedOrders.length
+        ? `${cachedOrders.length} order${cachedOrders.length !== 1 ? "s" : ""}`
+        : `Showing ${filtered.length} of ${cachedOrders.length}`;
+  }
+  renderOrdersOverview(cachedOrders);
+  if (!filtered.length) {
+    listEl.innerHTML = `<p class="orders-list__empty">No orders match these filters.</p>`;
+    return;
+  }
+
+  listEl.innerHTML = groupOrders(filtered, ordersFilter.groupBy || "location")
+    .map(([location, orders]) => {
+      const boxes = orders.reduce((sum, o) => sum + summarizeOrderItems(o.items).totalBoxes, 0);
+      const value = orders.reduce((sum, o) => sum + (Number(o.amountPaise) || 0), 0);
+      const rows = orders
+        .map((order) => {
+          const ship = order.shipping || {};
+          const lines = getOrderItemLines(order.items);
+          const statusClass =
+            order.status === "delivered"
+              ? " order-card--delivered"
+              : order.status === "cancelled"
+                ? " order-card--cancelled"
+                : "";
+          const active = selectedOrderId === order.id ? " orders-row--active order-card--active" : "";
+          const address = [ship.address, ship.pincode].filter(Boolean).join(", ");
+          return `<tr class="orders-row${statusClass}${active}" data-order-id="${escapeAttr(order.id)}" tabindex="0">
+            <td>
+              <code class="order-card__id">${escapeHtml(formatOrderDisplayId(order.id))}</code>
+              <span class="orders-row__sub">${escapeHtml(formatPaymentMethod(order.payment_method))}</span>
+            </td>
+            <td>
+              <time datetime="${escapeAttr(order.created_at)}">${escapeHtml(formatOrderDateTime(order.created_at))}</time>
+            </td>
+            <td>
+              <strong>${escapeHtml(getOrderCustomerName(order))}</strong>
+              <span class="orders-row__sub">${escapeHtml(ship.phone || order.user?.mobile_number || "")}</span>
+              ${address ? `<span class="orders-row__sub">${escapeHtml(address)}</span>` : ""}
+            </td>
+            <td class="orders-row__varieties">${formatVarietiesCell(lines)}</td>
+            <td class="orders-row__num">${formatQtyCell(lines)}</td>
+            <td class="orders-row__num">${formatRateCell(lines)}</td>
+            <td class="orders-row__total"><strong>${escapeHtml(order.amountFormatted || formatRupees(Math.round((Number(order.amountPaise) || 0) / 100)))}</strong></td>
+            <td><span class="order-card__status-pill">${escapeHtml(formatOrderStatus(order.status))}</span></td>
+          </tr>`;
+        })
+        .join("");
+
+      return `<section class="orders-group">
+        <header class="orders-group__head">
+          <h3>${escapeHtml(location)}</h3>
+          <p>${orders.length} order${orders.length !== 1 ? "s" : ""} · ${boxes} box${boxes !== 1 ? "es" : ""} · ${formatRupees(Math.round(value / 100))}</p>
+        </header>
+        <div class="table-wrap orders-table-wrap">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Date &amp; time</th>
+                <th>Customer / location</th>
+                <th>Variety / pack</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </section>`;
+    })
+    .join("");
+
+  bindOrderRowEvents(listEl);
+}
+
+async function loadOrders() {
+  const listEl = document.getElementById("orders-list");
+  if (!listEl) return;
+
+  const token = getToken();
+  if (!token) {
+    listEl.innerHTML = `<p class="orders-list__empty">Please sign in to view orders.</p>`;
+    return;
+  }
+
+  const wasOpen = selectedOrderId;
+  listEl.innerHTML = `<p class="orders-list__loading">Loading orders…</p>`;
+  bindOrderFilters();
+
+  try {
+    const data = await adminRequest("/orders?limit=200", authOpts());
+    cachedOrderStatuses = data.statuses || [];
+    const orders = Array.isArray(data.orders) ? data.orders : [];
+
+    if (!orders.length) {
+      cachedOrders = [];
+      renderOrdersOverview([]);
+      populateOrderFilters([]);
+      listEl.innerHTML = `<p class="orders-list__empty">No orders yet. Orders appear here after customers checkout.</p>`;
+      closeOrderDetail();
+      return;
+    }
+
+    cachedOrders = orders;
+    populateOrderFilters(orders);
+    renderOrdersBoard();
+
+    if (wasOpen && cachedOrders.some((x) => x.id === wasOpen)) {
+      openOrderDetail(wasOpen);
+    } else if (wasOpen) {
+      closeOrderDetail();
+    }
+  } catch (err) {
+    if (err?.code === "AUTH_STALE") return;
+    const msg = String(err.message || "Could not load orders");
+    if (err?.status === 401 || err?.code === "SESSION_INVALID" || /session expired|please sign in|invalid session/i.test(msg)) {
+      handleUnauthorized(msg);
+      return;
+    }
+    listEl.innerHTML = `<p class="orders-list__empty">Could not load orders: ${escapeHtml(msg)}</p>`;
+    showToast(msg, "error");
+  }
+}
 
 function syncOrderCardUi(orderId) {
   const order = cachedOrders.find((x) => x.id === orderId);
   if (!order) return;
-  const card = document.querySelector(`.order-card[data-order-id="${cssEscape(orderId)}"]`);
-  if (!card) return;
-  const pill = card.querySelector(".order-card__status-pill");
-  if (pill) pill.textContent = formatOrderStatus(order.status);
-  card.classList.toggle("order-card--delivered", order.status === "delivered");
-  card.classList.toggle("order-card--cancelled", order.status === "cancelled");
+  document.querySelectorAll(`[data-order-id="${cssEscape(orderId)}"]`).forEach((el) => {
+    const pill = el.querySelector(".order-card__status-pill");
+    if (pill) pill.textContent = formatOrderStatus(order.status);
+    el.classList.toggle("order-card--delivered", order.status === "delivered");
+    el.classList.toggle("order-card--cancelled", order.status === "cancelled");
+  });
+  renderOrdersOverview(cachedOrders);
 }
 
 function buildOrderDetailBodyHtml(order) {
@@ -2330,9 +2697,11 @@ function openOrderDetail(orderId) {
   const bodyEl = document.getElementById("order-detail-body");
   const statusSelect = document.getElementById("order-detail-status");
 
-  document.querySelectorAll(".order-card--active").forEach((el) => el.classList.remove("order-card--active"));
-  const card = document.querySelector(`.order-card[data-order-id="${cssEscape(orderId)}"]`);
-  if (card) card.classList.add("order-card--active");
+  document.querySelectorAll(".order-card--active, .orders-row--active").forEach((el) =>
+    el.classList.remove("order-card--active", "orders-row--active")
+  );
+  const row = document.querySelector(`[data-order-id="${cssEscape(orderId)}"]`);
+  if (row) row.classList.add("order-card--active", "orders-row--active");
 
   if (titleEl) titleEl.textContent = formatOrderDisplayId(order.id);
   if (bodyEl) bodyEl.innerHTML = buildOrderDetailBodyHtml(order);
@@ -2352,7 +2721,9 @@ function openOrderDetail(orderId) {
 function closeOrderDetail() {
   selectedOrderId = null;
   const backdrop = document.getElementById("order-detail-backdrop");
-  document.querySelectorAll(".order-card--active").forEach((el) => el.classList.remove("order-card--active"));
+  document.querySelectorAll(".order-card--active, .orders-row--active").forEach((el) =>
+    el.classList.remove("order-card--active", "orders-row--active")
+  );
   document.body.classList.remove("order-detail-open");
   if (!backdrop) return;
   backdrop.classList.remove("is-open");
@@ -2392,100 +2763,6 @@ function setupOrderDetailPanel() {
     const order = cachedOrders.find((x) => x.id === selectedOrderId);
     if (order) printOrderInvoice(order);
   });
-}
-
-async function loadOrders() {
-  const listEl = document.getElementById("orders-list");
-  const hintEl = document.getElementById("orders-list-hint");
-  if (!listEl) return;
-
-  const token = getToken();
-  if (!token) {
-    listEl.innerHTML = `<p class="orders-list__empty">Please sign in to view orders.</p>`;
-    return;
-  }
-
-  const wasOpen = selectedOrderId;
-  listEl.innerHTML = `<p class="orders-list__loading">Loading orders…</p>`;
-  if (hintEl) hintEl.hidden = true;
-
-  try {
-    const data = await adminRequest("/orders?limit=50", authOpts());
-    cachedOrderStatuses = data.statuses || [];
-    const orders = Array.isArray(data.orders) ? data.orders : [];
-
-    if (!orders.length) {
-      listEl.innerHTML = `<p class="orders-list__empty">No orders yet. Orders appear here after customers checkout.</p>`;
-      closeOrderDetail();
-      return;
-    }
-
-    cachedOrders = orders;
-    if (hintEl) hintEl.hidden = false;
-
-    listEl.innerHTML = orders
-      .map((o) => {
-        const summary = summarizeOrderItems(o.items);
-        const items = Array.isArray(o.items) ? o.items : [];
-        const firstLine =
-          items[0]
-            ? `${items[0].name || "Mango"}${items.length > 1 ? ` +${items.length - 1} more` : ""}`
-            : "No items";
-        const statusClass =
-          o.status === "delivered"
-            ? " order-card--delivered"
-            : o.status === "cancelled"
-              ? " order-card--cancelled"
-              : "";
-
-        return `<article class="order-card order-card--compact${statusClass}${selectedOrderId === o.id ? " order-card--active" : ""}" data-order-id="${escapeAttr(o.id)}" role="button" tabindex="0" aria-label="Open order ${escapeHtml(formatOrderDisplayId(o.id))}">
-          <header class="order-card__head">
-            <div>
-              <code class="order-card__id">${escapeHtml(formatOrderDisplayId(o.id))}</code>
-              <span class="order-card__customer">${escapeHtml(getOrderCustomerName(o))}</span>
-              <time class="order-card__date">${new Date(o.created_at).toLocaleString("en-IN")}</time>
-            </div>
-            <div class="order-card__head-right">
-              <span class="order-card__status-pill">${escapeHtml(formatOrderStatus(o.status))}</span>
-              <div class="order-card__amount">${escapeHtml(o.amountFormatted || "")}</div>
-            </div>
-          </header>
-          <div class="order-card__meta">
-            <span>${escapeHtml(firstLine)}</span>
-            <span>${summary.totalBoxes} box${summary.totalBoxes !== 1 ? "es" : ""}</span>
-            ${summary.totalKg > 0 ? `<span>${summary.totalKg} kg</span>` : ""}
-            <span>${escapeHtml(formatPaymentMethod(o.payment_method))}</span>
-          </div>
-          <span class="order-card__open-hint">View details & update status →</span>
-        </article>`;
-      })
-      .join("");
-
-    listEl.querySelectorAll(".order-card[data-order-id]").forEach((card) => {
-      card.addEventListener("click", () => openOrderDetail(card.dataset.orderId));
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openOrderDetail(card.dataset.orderId);
-        }
-      });
-    });
-
-    if (wasOpen && cachedOrders.some((x) => x.id === wasOpen)) {
-      openOrderDetail(wasOpen);
-    } else if (wasOpen) {
-      closeOrderDetail();
-    }
-  } catch (err) {
-    if (err?.code === "AUTH_STALE") return;
-    const msg = String(err.message || "Could not load orders");
-    if (err?.status === 401 || err?.code === "SESSION_INVALID" || /session expired|please sign in|invalid session/i.test(msg)) {
-      handleUnauthorized(msg);
-      return;
-    }
-    listEl.innerHTML = `<p class="orders-list__empty">Could not load orders: ${escapeHtml(msg)}</p>`;
-    showToast(msg, "error");
-  }
 }
 
 async function loadAdminUsers() {
@@ -2836,6 +3113,11 @@ function bindAdminEvents() {
 
   document.getElementById("modal-backdrop")?.addEventListener("click", (e) => {
     if (e.target.id === "modal-backdrop") closeModal();
+  });
+
+  document.getElementById("dashboard-stats")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-goto]");
+    if (btn?.dataset.goto) switchPanel(btn.dataset.goto);
   });
 
   setupOrderDetailPanel();

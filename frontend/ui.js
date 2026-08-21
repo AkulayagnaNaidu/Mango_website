@@ -118,7 +118,7 @@ function initSmoothScroll() {
 }
 
 function initWhatsAppLinks() {
-  const phone = "919876543210";
+  const phone = "918328418521";
   const text = encodeURIComponent("Hi Village Mangoes! I'd like to order fresh mangoes.");
   document.querySelectorAll("[data-whatsapp]").forEach((el) => {
     el.href = `https://wa.me/${phone}?text=${text}`;

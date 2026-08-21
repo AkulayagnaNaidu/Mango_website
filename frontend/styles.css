@@ -948,14 +948,16 @@ body.hero-lightbox-open {
   transition: transform 0.4s ease;
 }
 
-#products .product-card__img-wrap {
+#products .product-card__img-wrap,
+#shop-products .product-card__img-wrap {
   aspect-ratio: auto;
   height: 168px;
   padding: 0.7rem 0.7rem 0;
   background: var(--cream, #fffaf3);
 }
 
-#products .product-card__img-wrap img {
+#products .product-card__img-wrap img,
+#shop-products .product-card__img-wrap img {
   object-fit: contain;
   border-radius: 10px;
 }
